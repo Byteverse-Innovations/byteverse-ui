@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card, Badge } from 'react-bootstrap'
 import { Shield, AlertTriangle, CheckCircle, FileText } from 'lucide-react'
@@ -12,6 +13,8 @@ const AuditPreview: React.FC = () => {
   ]
 
   return (
+    <>
+      <SEO title="Audit Package Preview" description="View details of our Audit package" canonical="https://byteverseinnov.com/preview/audit" />
     <PreviewBase
       title="IT Security Audit Preview"
       subtitle="Comprehensive security assessment and remediation roadmap"
@@ -120,6 +123,7 @@ const AuditPreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

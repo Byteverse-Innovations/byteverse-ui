@@ -1,6 +1,7 @@
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Home, Users, Briefcase, Mail, FileText, Shield } from 'lucide-react'
+import SEO from '../../common/SEO'
 import PreviewBase from '../PreviewBase'
 
 const StarterPreview: React.FC = () => {
@@ -25,7 +26,13 @@ const StarterPreview: React.FC = () => {
   ]
 
   return (
-    <PreviewBase
+    <>
+      <SEO
+        title="Starter Package Preview"
+        description="Essential 6-page website package perfect for small businesses and startups. Includes Home, About, Services, Contact, Terms, and Privacy pages."
+        canonical="https://byteverseinnov.com/preview/starter"
+      />
+      <PreviewBase
       title="Starter Package Preview"
       subtitle="A complete 6-page professional website to establish your online presence"
     >
@@ -66,6 +73,7 @@ const StarterPreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

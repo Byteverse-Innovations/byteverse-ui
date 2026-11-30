@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { ShoppingCart, Smartphone, CreditCard, Package } from 'lucide-react'
@@ -5,6 +6,8 @@ import PreviewBase from '../PreviewBase'
 
 const CommercePreview: React.FC = () => {
   return (
+    <>
+      <SEO title="Commerce Package Preview" description="View details of our Commerce package" canonical="https://byteverseinnov.com/preview/commerce" />
     <PreviewBase
       title="Commerce & Custom Builds Preview"
       subtitle="E-commerce platform and custom application development"
@@ -106,6 +109,7 @@ const CommercePreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Users, Calendar, TrendingUp, Target } from 'lucide-react'
@@ -23,6 +24,8 @@ const AdvisoryPreview: React.FC = () => {
   ]
 
   return (
+    <>
+      <SEO title="Advisory Package Preview" description="View details of our Advisory package" canonical="https://byteverseinnov.com/preview/advisory" />
     <PreviewBase
       title="Byteverse Advisory Preview"
       subtitle="Strategic technology guidance to drive your business forward"
@@ -132,6 +135,7 @@ const AdvisoryPreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

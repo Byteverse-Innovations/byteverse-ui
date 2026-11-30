@@ -3,6 +3,8 @@ import { Container, Row, Col, Card, Badge, Spinner, Alert, Button } from 'react-
 import { Link } from 'react-router-dom'
 import { useListMainSiteServicesQuery } from '../../api/operations/ops'
 import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-react'
+import SEO from '../common/SEO'
+import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import './services.scss'
 
 type ServiceTier = {
@@ -227,8 +229,48 @@ const ServicesNew: React.FC = () => {
 
   const sectionOrder = ['PACKAGES', 'CONSULT_PACKAGES', 'PLANS', 'ONSITE', 'ADDONS']
 
+  const services = Object.values(servicesBySection).flat()
+  const itemListSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    'itemListElement': services.map((service, index) => ({
+      '@type': 'ListItem',
+      'position': index + 1,
+      'item': {
+        '@type': 'Service',
+        'name': service.name,
+        'description': service.description,
+        'provider': {
+          '@type': 'Organization',
+          'name': 'Byteverse Innovations'
+        },
+        ...(service.price && { 'offers': {
+          '@type': 'Offer',
+          'price': service.chargeAmount?.toString() || service.price.replace(/[^0-9.]/g, ''),
+          'priceCurrency': 'USD'
+        }})
+      }
+    }))
+  }
+
+  const jsonLd = [
+    getOrganizationSchema(),
+    getBreadcrumbSchema([
+      { name: 'Home', url: 'https://byteverseinnov.com/' },
+      { name: 'Services', url: 'https://byteverseinnov.com/services' }
+    ]),
+    itemListSchema
+  ]
+
   return (
-    <Container fluid className="py-0 site-page">
+    <>
+      <SEO
+        title="Our Services - Web Development, IT Support & Consulting"
+        description="Explore Byteverse Innovations' comprehensive technology services: web development packages, IT consulting, ongoing care plans, and on-site support in South Florida."
+        canonical="https://byteverseinnov.com/services"
+        jsonLd={jsonLd}
+      />
+      <Container fluid className="py-0 site-page">
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
           <div className="d-flex flex-column text-center page-hero">
@@ -323,6 +365,7 @@ const ServicesNew: React.FC = () => {
         )}
       </div>
     </Container>
+    </>
   )
 }
 

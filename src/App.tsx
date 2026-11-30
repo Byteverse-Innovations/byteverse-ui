@@ -3,6 +3,7 @@ import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.scss'
 import Navigation from './components/common/navigation/navigation'
 import Footer from './components/common/footer/Footer'
+import SEO from './components/common/SEO'
 import Home from './components/home/Home'
 import ServicesNew from './components/services/ServicesNew'
 import About from './components/about/About'
@@ -36,6 +37,7 @@ import {
 const App = () => {
   return (
     <Router>
+      <SEO />
       <div className="App p-2 p-md-3 p-lg-3 w-100">
         <header className="px-3 px-md-4 px-lg-5 pt-2 pt-md-3">
           <Navigation />

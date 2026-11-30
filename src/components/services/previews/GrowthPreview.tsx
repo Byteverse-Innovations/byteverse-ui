@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Database, Workflow, Zap, BarChart } from 'lucide-react'
@@ -5,6 +6,8 @@ import PreviewBase from '../PreviewBase'
 
 const GrowthPreview: React.FC = () => {
   return (
+    <>
+      <SEO title="Growth Package Preview" description="View details of our Growth package" canonical="https://byteverseinnov.com/preview/growth" />
     <PreviewBase
       title="Growth Package Preview"
       subtitle="CRM integration, marketing automation, and streamlined business workflows"
@@ -100,6 +103,7 @@ const GrowthPreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 
