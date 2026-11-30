@@ -4,11 +4,21 @@ import { Link } from 'react-router-dom'
 import { useListAllServicesQuery } from '../../api/operations/ops'
 import { groupBy } from 'lodash'
 import './services.scss'
+import SEO from '../common/SEO'
+import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 
 const Services: React.FC = () => {
   const [graphqlClient, setGraphqlClient] = useState<any>(null)
   const [categorizedServices, setCategorizedServices] = useState<{ [key: string]: any[]} | null>(null)
   const { data, isLoading, isError, error } = useListAllServicesQuery(graphqlClient)
+  
+  const jsonLd = [
+    getOrganizationSchema(),
+    getBreadcrumbSchema([
+      { name: 'Home', url: 'https://byteverseinnov.com/' },
+      { name: 'Services', url: 'https://byteverseinnov.com/services' }
+    ])
+  ]
 
   useEffect(() => {
     const fetchGraphqlClient = async () => {
@@ -25,7 +35,15 @@ const Services: React.FC = () => {
   }, [data])
 
   return (
-    <Container fluid className="py-0 site-page">
+    <>
+      <SEO
+        title="Our Services"
+        description="Comprehensive technology solutions including web development, mobile apps, cloud infrastructure, IT support, and technology consulting. Packages starting at $500. Serving South Florida from Hollywood, FL."
+        keywords="web development services, cloud solutions, IT support services, technology consulting, South Florida services, website packages, mobile app development"
+        canonical="https://byteverseinnov.com/services"
+        jsonLd={jsonLd}
+      />
+      <Container fluid className="py-0 site-page">
       {/* Hero */}
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
@@ -185,6 +203,7 @@ const Services: React.FC = () => {
         </Row>
       </div>
     </Container>
+    </>
   )
 }
 
