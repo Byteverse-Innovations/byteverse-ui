@@ -293,11 +293,18 @@ export async function listContactSubmissions(): Promise<ContactSubmission[]> {
   return data.listContactSubmissions ?? []
 }
 
+export type ServiceTier = {
+  name: string
+  price?: string | null
+  chargeAmount?: number | null
+  includes?: string[] | null
+}
+
 export type Service = {
   id: string
   name: string
   description?: string | null
-  price?: number | null
+  price?: string | null
   category?: string | null
   servicePillar?: string | null
   pricingModel?: string | null
@@ -307,12 +314,23 @@ export type Service = {
   isActive?: boolean | null
   createdAt?: string | null
   updatedAt?: string | null
+  purchaseMode?: string | null
+  chargeAmount?: number | null
+  rateType?: string | null
+  section?: string | null
+  sortOrder?: number | null
+  previewUrl?: string | null
+  includes?: string[] | null
+  isAddOn?: boolean | null
+  tiers?: ServiceTier[] | null
 }
 
 const CREATE_SERVICE = `
   mutation createService($input: CreateServiceInput!) {
     createService(input: $input) {
       id name description price category servicePillar pricingModel targetClient estimatedDuration showOnMainSite isActive createdAt updatedAt
+      purchaseMode chargeAmount rateType section sortOrder previewUrl includes isAddOn
+      tiers { name price chargeAmount includes }
     }
   }
 `
@@ -320,6 +338,8 @@ const UPDATE_SERVICE = `
   mutation updateService($id: ID!, $input: UpdateServiceInput!) {
     updateService(id: $id, input: $input) {
       id name description price category servicePillar pricingModel targetClient estimatedDuration showOnMainSite isActive createdAt updatedAt
+      purchaseMode chargeAmount rateType section sortOrder previewUrl includes isAddOn
+      tiers { name price chargeAmount includes }
     }
   }
 `

@@ -2,16 +2,20 @@ import React, { useState, useEffect } from 'react'
 import { Container, Row, Col, Form, Card, Alert, Accordion } from 'react-bootstrap'
 import { MapPin, Mail, Phone, Clock, MessageCircle, Calendar, FileText, CheckCircle } from 'lucide-react'
 import { useSubmitContactFormMutation } from '../../api/operations/ops'
+import { useSearchParams } from 'react-router-dom'
 import './contact.scss'
 
 const Contact: React.FC = () => {
+  const [searchParams] = useSearchParams()
+  const serviceFromQuery = searchParams.get('service')
+  
   const [formData, setFormData] = useState({
     name: '',
     email: '',
     phone: '',
     company: '',
-    subject: '',
-    message: ''
+    subject: serviceFromQuery || '',
+    message: serviceFromQuery ? `I'm interested in ${serviceFromQuery}. ` : ''
   })
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -130,7 +134,7 @@ const Contact: React.FC = () => {
       <div className="page-main px-3 px-md-4 px-lg-5">
         <Row>
           {/* Contact Form */}
-          <Col lg={8} className="mb-5">
+          <Col lg={8} className="mb-5" id="contact-form">
             <Card className="contact-form-card">
               <Card.Header>
                 <h3 className="mb-0">Send us a Message</h3>
@@ -318,8 +322,9 @@ const Contact: React.FC = () => {
                 </div>
                 <h5 className="text-white fw-bold">Schedule a Call</h5>
                 <p className="gray-2">Book a consultation call at your convenience</p>
-                <p className="small text-white-50 mb-2">This will be available soon.</p>
-                <button type="button" className="btn btn-outline-light contact-methods-btn" disabled>Book Now</button>
+                <a href="#contact-form" className="btn btn-outline-light contact-methods-btn" onClick={() => {
+                  setFormData(prev => ({ ...prev, subject: 'Schedule a Consultation Call' }))
+                }}>Book Now</a>
               </Card.Body>
             </Card>
           </Col>
@@ -331,8 +336,9 @@ const Contact: React.FC = () => {
                 </div>
                 <h5 className="text-white fw-bold">Request Quote</h5>
                 <p className="gray-2">Get a detailed quote for your project</p>
-                <p className="small text-white-50 mb-2">This will be available soon.</p>
-                <button type="button" className="btn btn-outline-light contact-methods-btn" disabled>Get Quote</button>
+                <a href="#contact-form" className="btn btn-outline-light contact-methods-btn" onClick={() => {
+                  setFormData(prev => ({ ...prev, subject: 'Request a Quote' }))
+                }}>Get Quote</a>
               </Card.Body>
             </Card>
           </Col>

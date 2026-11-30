@@ -198,6 +198,13 @@ export class UIPipelineStack extends cdk.Stack {
       resources: [`arn:aws:secretsmanager:${this.region}:${this.account}:secret:byteverse-ui/appsync-config-*`]
     }));
 
+    // Grant permissions to read Secrets Manager secret for build-time environment variables
+    (buildProject.role as aws_iam.Role).addToPolicy(new aws_iam.PolicyStatement({
+      effect: aws_iam.Effect.ALLOW,
+      actions: ['secretsmanager:GetSecretValue'],
+      resources: [`arn:aws:secretsmanager:${this.region}:${this.account}:secret:byteverse-ui/appsync-config-*`]
+    }))
+
     // Pipeline definition
     const pipeline = new codepipeline.Pipeline(this, 'UIPipeline', {
       artifactBucket,

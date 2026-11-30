@@ -4,7 +4,7 @@ import './App.scss'
 import Navigation from './components/common/navigation/navigation'
 import Footer from './components/common/footer/Footer'
 import Home from './components/home/Home'
-import Services from './components/services/Services'
+import ServicesNew from './components/services/ServicesNew'
 import About from './components/about/About'
 import Contact from './components/contact/Contact'
 import Login from './components/auth/Login'
@@ -21,6 +21,17 @@ import AdminAuditTemplateEditor from './components/admin/AdminAuditTemplateEdito
 import AdminAuditRun from './components/admin/AdminAuditRun'
 import AdminNotionCallback from './components/admin/AdminNotionCallback'
 import QuotePortal from './components/quote/QuotePortal'
+import {
+  StarterPreview,
+  LaunchPreview,
+  GrowthPreview,
+  ScalePreview,
+  CommercePreview,
+  AuditPreview,
+  CarePreview,
+  AdvisoryPreview,
+  OnsitePreview
+} from './components/services/previews'
 
 const App = () => {
   return (
@@ -32,11 +43,23 @@ const App = () => {
         <main className="px-0">
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/services" element={<Services />} />
+            <Route path="/services" element={<ServicesNew />} />
             <Route path="/about" element={<About />} />
             <Route path="/contact" element={<Contact />} />
             <Route path="/login" element={<Login />} />
             <Route path="/quote/:token" element={<QuotePortal />} />
+            
+            {/* Preview pages */}
+            <Route path="/preview/starter" element={<StarterPreview />} />
+            <Route path="/preview/launch" element={<LaunchPreview />} />
+            <Route path="/preview/growth" element={<GrowthPreview />} />
+            <Route path="/preview/scale" element={<ScalePreview />} />
+            <Route path="/preview/commerce" element={<CommercePreview />} />
+            <Route path="/preview/audit" element={<AuditPreview />} />
+            <Route path="/preview/care" element={<CarePreview />} />
+            <Route path="/preview/advisory" element={<AdvisoryPreview />} />
+            <Route path="/preview/onsite" element={<OnsitePreview />} />
+            
             <Route
               path="/admin"
               element={
