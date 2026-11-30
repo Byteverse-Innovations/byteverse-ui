@@ -156,7 +156,7 @@ export class UIPipelineStack extends cdk.Stack {
         'cloudformation:ListExports',
       ],
       resources: ['*'], // CloudFormation exports are account-level
-    }))
+    }));
 
     // Grant permissions to read Secrets Manager secret for build-time environment variables
     (buildProject.role as aws_iam.Role).addToPolicy(new aws_iam.PolicyStatement({
