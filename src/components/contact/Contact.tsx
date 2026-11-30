@@ -10,15 +10,15 @@ import './contact.scss'
 const Contact: React.FC = () => {
   const [searchParams] = useSearchParams()
   const serviceFromQuery = searchParams.get('service')
-  const addonsFromQuery = searchParams.get('addons')
+  const addonNamesFromQuery = searchParams.get('addonNames')
   const totalFromQuery = searchParams.get('total')
   
   const buildInitialMessage = () => {
     let message = ''
     if (serviceFromQuery) {
       message = `I'm interested in ${serviceFromQuery}.`
-      if (addonsFromQuery) {
-        const addonList = addonsFromQuery.split(',').join(', ')
+      if (addonNamesFromQuery) {
+        const addonList = addonNamesFromQuery.split(',').join(', ')
         message += ` Add-ons: ${addonList}.`
       }
       if (totalFromQuery) {

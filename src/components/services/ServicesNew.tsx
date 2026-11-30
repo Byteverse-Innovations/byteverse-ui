@@ -52,14 +52,16 @@ type ServiceCardProps = {
 
 const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => {
   const [selectedAddons, setSelectedAddons] = useState<string[]>([])
+  const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([])
   const [addonTotal, setAddonTotal] = useState(0)
   const [displayTotal, setDisplayTotal] = useState('')
   
   const isPackageOrConsult = service.section === 'PACKAGES' || service.section === 'CONSULT_PACKAGES'
   const basePrice = service.chargeAmount || 0
   
-  const handleAddonChange = (addons: string[], total: number, display: string) => {
+  const handleAddonChange = (addons: string[], addonNames: string[], total: number, display: string) => {
     setSelectedAddons(addons)
+    setSelectedAddonNames(addonNames)
     setAddonTotal(total)
     setDisplayTotal(display)
   }
@@ -69,6 +71,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
     params.set('service', service.name)
     if (selectedAddons.length > 0) {
       params.set('addons', selectedAddons.join(','))
+      params.set('addonNames', selectedAddonNames.join(','))
       params.set('total', displayTotal)
     }
     return `/contact?${params.toString()}`

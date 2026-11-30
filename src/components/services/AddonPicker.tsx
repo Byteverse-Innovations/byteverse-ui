@@ -6,7 +6,7 @@ interface AddonPickerProps {
   packagePrice: number | null
   packageRateType?: string | null
   graphqlClient: any
-  onSelectionChange: (selectedAddons: string[], total: number, displayTotal: string) => void
+  onSelectionChange: (selectedAddons: string[], selectedAddonNames: string[], total: number, displayTotal: string) => void
 }
 
 type Service = {
@@ -37,7 +37,7 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
 
   const calculateTotal = () => {
     if (!packagePrice || selectedAddons.size === 0) {
-      onSelectionChange(Array.from(selectedAddons), 0, '')
+      onSelectionChange(Array.from(selectedAddons), [], 0, '')
       return
     }
 
@@ -45,10 +45,13 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
     let percentMultiplier = 1
     let isStartingAt = packageRateType === 'STARTING_AT'
     let hasStartingAtAddon = false
+    const addonNames: string[] = []
 
     selectedAddons.forEach(addonId => {
       const addon = addons.find(a => a.id === addonId)
       if (!addon) return
+
+      addonNames.push(addon.name)
 
       if (addon.rateType === 'STARTING_AT') {
         hasStartingAtAddon = true
@@ -71,7 +74,7 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
     const showFromPrice = isStartingAt || hasStartingAtAddon
     const displayTotal = showFromPrice ? `from $${total.toFixed(0)}` : `$${total.toFixed(0)}`
 
-    onSelectionChange(Array.from(selectedAddons), total, displayTotal)
+    onSelectionChange(Array.from(selectedAddons), addonNames, total, displayTotal)
   }
 
   const toggleAddon = (addonId: string) => {
