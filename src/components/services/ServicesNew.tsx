@@ -5,6 +5,7 @@ import { useListMainSiteServicesQuery } from '../../api/operations/ops'
 import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-react'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
+import AddonPicker from './AddonPicker'
 import './services.scss'
 
 type ServiceTier = {
@@ -42,6 +43,152 @@ const parseTiers = (tiersData: any): ServiceTier[] => {
   } catch {
     return []
   }
+}
+
+type ServiceCardProps = {
+  service: Service
+  graphqlClient: any
+}
+
+const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => {
+  const [selectedAddons, setSelectedAddons] = useState<string[]>([])
+  const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([])
+  const [addonTotal, setAddonTotal] = useState(0)
+  const [displayTotal, setDisplayTotal] = useState('')
+  
+  const isPackageOrConsult = service.section === 'PACKAGES' || service.section === 'CONSULT_PACKAGES'
+  const basePrice = service.chargeAmount || 0
+  
+  const handleAddonChange = (addons: string[], addonNames: string[], total: number, display: string) => {
+    setSelectedAddons(addons)
+    setSelectedAddonNames(addonNames)
+    setAddonTotal(total)
+    setDisplayTotal(display)
+  }
+  
+  const getActionLink = () => {
+    const params = new URLSearchParams()
+    params.set('service', service.name)
+    if (selectedAddons.length > 0) {
+      params.set('addons', selectedAddons.join(','))
+      params.set('addonNames', selectedAddonNames.join(','))
+      params.set('total', displayTotal)
+    }
+    return `/contact?${params.toString()}`
+  }
+  
+  const tiers = parseTiers(service.tiers)
+  if (tiers.length > 0) {
+    return (
+      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+        <Card.Header>
+          <div className="d-flex justify-content-between align-items-start">
+            <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+          </div>
+        </Card.Header>
+        <Card.Body className="d-flex flex-column">
+          <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
+          <div className="mb-3">
+            {tiers.map((tier, idx) => (
+              tier && (
+                <div key={idx} className="mb-3 p-3 bg-dark-subtle rounded">
+                  <h6 className="text-white mb-2">{tier.name}</h6>
+                  {tier.price && <div className="text-primary mb-2 fs-5 fw-bold">{tier.price}</div>}
+                  {tier.includes && tier.includes.length > 0 && (
+                    <ul className="small mb-0 text-white-50">
+                      {tier.includes.map((item, i) => item && <li key={i}>{item}</li>)}
+                    </ul>
+                  )}
+                </div>
+              )
+            ))}
+          </div>
+          <div className="mt-auto">
+            {service.previewUrl && (
+              <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
+                See What You Get
+              </Link>
+            )}
+            <Link 
+              to={`/contact?service=${encodeURIComponent(service.name)}`}
+              className="btn btn-primary w-100"
+            >
+              {service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' : 'Get Started'}
+            </Link>
+          </div>
+        </Card.Body>
+      </Card>
+    )
+  }
+
+  return (
+    <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+      <Card.Header>
+        <div className="d-flex justify-content-between align-items-start">
+          <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+          {service.rateType && service.rateType !== 'FLAT' && service.rateType !== 'STARTING_AT' && (
+            <Badge bg="secondary" className="opacity-75 ms-2">
+              {service.rateType === 'HOURLY' && 'Hourly'}
+              {service.rateType === 'MONTHLY' && 'Monthly'}
+              {service.rateType === 'PERCENT' && (service.price || '+%')}
+              {service.rateType === 'PER_UNIT' && (service.price || 'per unit')}
+            </Badge>
+          )}
+        </div>
+      </Card.Header>
+      <Card.Body className="d-flex flex-column">
+        <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
+
+        {service.includes && service.includes.length > 0 && (
+          <div className="mb-3">
+            <h6 className="text-white mb-2">What's Included:</h6>
+            <ul className="small text-white-50">
+              {service.includes.map((item, idx) => item && <li key={idx}>{item}</li>)}
+            </ul>
+          </div>
+        )}
+        
+        {isPackageOrConsult && graphqlClient && (
+          <AddonPicker
+            packagePrice={basePrice}
+            packageRateType={service.rateType}
+            graphqlClient={graphqlClient}
+            onSelectionChange={handleAddonChange}
+          />
+        )}
+
+        <div className="mt-auto">
+          {displayTotal && (
+            <div className="text-center mb-2">
+              <strong className="text-primary">Total: {displayTotal}</strong>
+            </div>
+          )}
+          {service.price && !displayTotal && (
+            <div className="d-flex align-items-center mb-3">
+              <DollarSign size={20} className="text-primary me-2" />
+              <h5 className="text-white mb-0">{service.price}</h5>
+            </div>
+          )}
+          {service.previewUrl && (
+            <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
+              See What You Get
+            </Link>
+          )}
+          <Link 
+            to={getActionLink()}
+            className="btn btn-primary w-100"
+          >
+            {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
+             service.purchaseMode === 'BUY_NOW' && service.rateType !== 'PERCENT' && service.rateType !== 'STARTING_AT' ? 'Buy Now' :
+             service.purchaseMode === 'CONSULT' ? 'Request Quote' :
+             service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' :
+             service.purchaseMode === 'PLAN' ? 'Get Started' :
+             'Request Quote'}
+          </Link>
+        </div>
+      </Card.Body>
+    </Card>
+  )
 }
 
 const ServicesNew: React.FC = () => {
@@ -125,106 +272,6 @@ const ServicesNew: React.FC = () => {
       case 'ADDONS': return 'Enhance any package with additional features and services'
       default: return ''
     }
-  }
-
-  const renderServiceCard = (service: Service) => {
-    const tiers = parseTiers(service.tiers)
-    if (tiers.length > 0) {
-      return (
-        <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
-          <Card.Header>
-            <div className="d-flex justify-content-between align-items-start">
-              <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
-            </div>
-          </Card.Header>
-          <Card.Body className="d-flex flex-column">
-            <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
-            <div className="mb-3">
-              {tiers.map((tier, idx) => (
-                tier && (
-                  <div key={idx} className="mb-3 p-3 bg-dark-subtle rounded">
-                    <h6 className="text-white mb-2">{tier.name}</h6>
-                    {tier.price && <div className="text-primary mb-2 fs-5 fw-bold">{tier.price}</div>}
-                    {tier.includes && tier.includes.length > 0 && (
-                      <ul className="small mb-0 text-white-50">
-                        {tier.includes.map((item, i) => item && <li key={i}>{item}</li>)}
-                      </ul>
-                    )}
-                  </div>
-                )
-              ))}
-            </div>
-            <div className="mt-auto">
-              {service.previewUrl && (
-                <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
-                  See What You Get
-                </Link>
-              )}
-              <Link 
-                to={`/contact?service=${encodeURIComponent(service.name)}`}
-                className="btn btn-primary w-100"
-              >
-                {service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' : 'Get Started'}
-              </Link>
-            </div>
-          </Card.Body>
-        </Card>
-      )
-    }
-
-    return (
-      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
-        <Card.Header>
-          <div className="d-flex justify-content-between align-items-start">
-            <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
-            {service.rateType && (
-              <Badge bg="secondary" className="opacity-75 ms-2">
-                {service.rateType === 'FLAT' && 'Flat Rate'}
-                {service.rateType === 'HOURLY' && 'Hourly'}
-                {service.rateType === 'MONTHLY' && 'Monthly'}
-                {service.rateType === 'STARTING_AT' && 'Starting At'}
-              </Badge>
-            )}
-          </div>
-        </Card.Header>
-        <Card.Body className="d-flex flex-column">
-          <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
-
-          {service.includes && service.includes.length > 0 && (
-            <div className="mb-3">
-              <h6 className="text-white mb-2">What's Included:</h6>
-              <ul className="small text-white-50">
-                {service.includes.map((item, idx) => item && <li key={idx}>{item}</li>)}
-              </ul>
-            </div>
-          )}
-
-          <div className="mt-auto">
-            {service.price && (
-              <div className="d-flex align-items-center mb-3">
-                <DollarSign size={20} className="text-primary me-2" />
-                <h5 className="text-white mb-0">{service.price}</h5>
-              </div>
-            )}
-            {service.previewUrl && (
-              <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
-                See What You Get
-              </Link>
-            )}
-            <Link 
-              to={`/contact?service=${encodeURIComponent(service.name)}`}
-              className="btn btn-primary w-100"
-            >
-              {service.purchaseMode === 'BUY_NOW' && 'Buy Now'}
-              {service.purchaseMode === 'CONSULT' && 'Request Quote'}
-              {service.purchaseMode === 'ONSITE_BOOK' && 'Book Service'}
-              {service.purchaseMode === 'PLAN' && 'Get Started'}
-              {!service.purchaseMode && 'Get Started'}
-            </Link>
-          </div>
-        </Card.Body>
-      </Card>
-    )
   }
 
   const sectionOrder = ['PACKAGES', 'CONSULT_PACKAGES', 'PLANS', 'ONSITE', 'ADDONS']
@@ -333,7 +380,7 @@ const ServicesNew: React.FC = () => {
                   <Row className="g-4 mb-4">
                     {services.map(service => (
                       <Col lg={4} md={6} sm={12} key={service.id} className="d-flex">
-                        {renderServiceCard(service)}
+                        <ServiceCard service={service} graphqlClient={graphqlClient} />
                       </Col>
                     ))}
                   </Row>
