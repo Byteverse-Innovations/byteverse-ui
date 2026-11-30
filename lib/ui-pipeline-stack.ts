@@ -31,7 +31,32 @@ export class UIPipelineStack extends cdk.Stack {
         buildImage: codebuild.LinuxBuildImage.STANDARD_7_0,
         privileged: true,
       },
-      environmentVariables: {},
+      environmentVariables: {
+        VITE_APPSYNC_API_KEY: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_APPSYNC_API_KEY'
+        },
+        VITE_COGNITO_USER_POOL_ID: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_COGNITO_USER_POOL_ID'
+        },
+        VITE_COGNITO_USER_POOL_WEB_CLIENT_ID: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_COGNITO_USER_POOL_WEB_CLIENT_ID'
+        },
+        VITE_COGNITO_IDENTITY_POOL_ID: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_COGNITO_IDENTITY_POOL_ID'
+        },
+        VITE_APPSYNC_ENDPOINT: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_APPSYNC_ENDPOINT'
+        },
+        VITE_AWS_REGION: {
+          type: codebuild.BuildEnvironmentVariableType.SECRETS_MANAGER,
+          value: 'byteverse-ui/appsync-config:VITE_AWS_REGION'
+        }
+      },
       buildSpec: codebuild.BuildSpec.fromObject({
         version: '0.2',
         phases: {
@@ -131,6 +156,13 @@ export class UIPipelineStack extends cdk.Stack {
         'cloudformation:ListExports',
       ],
       resources: ['*'], // CloudFormation exports are account-level
+    }))
+
+    // Grant permissions to read Secrets Manager secret for build-time environment variables
+    (buildProject.role as aws_iam.Role).addToPolicy(new aws_iam.PolicyStatement({
+      effect: aws_iam.Effect.ALLOW,
+      actions: ['secretsmanager:GetSecretValue'],
+      resources: [`arn:aws:secretsmanager:${this.region}:${this.account}:secret:byteverse-ui/appsync-config-*`]
     }))
 
     // Pipeline definition
