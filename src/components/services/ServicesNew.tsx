@@ -177,12 +177,13 @@ const ServicesNew: React.FC = () => {
         <Card.Header>
           <div className="d-flex justify-content-between align-items-start">
             <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
-            {service.rateType && (
+            {service.rateType && service.rateType !== 'FLAT' && (
               <Badge bg="secondary" className="opacity-75 ms-2">
-                {service.rateType === 'FLAT' && 'Flat Rate'}
                 {service.rateType === 'HOURLY' && 'Hourly'}
                 {service.rateType === 'MONTHLY' && 'Monthly'}
                 {service.rateType === 'STARTING_AT' && 'Starting At'}
+                {service.rateType === 'PERCENT' && (service.price || '+%')}
+                {service.rateType === 'PER_UNIT' && (service.price || 'per unit')}
               </Badge>
             )}
           </div>
@@ -215,11 +216,12 @@ const ServicesNew: React.FC = () => {
               to={`/contact?service=${encodeURIComponent(service.name)}`}
               className="btn btn-primary w-100"
             >
-              {service.purchaseMode === 'BUY_NOW' && 'Buy Now'}
-              {service.purchaseMode === 'CONSULT' && 'Request Quote'}
-              {service.purchaseMode === 'ONSITE_BOOK' && 'Book Service'}
-              {service.purchaseMode === 'PLAN' && 'Get Started'}
-              {!service.purchaseMode && 'Get Started'}
+              {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
+               service.purchaseMode === 'BUY_NOW' && service.rateType !== 'PERCENT' && service.rateType !== 'STARTING_AT' ? 'Buy Now' :
+               service.purchaseMode === 'CONSULT' ? 'Request Quote' :
+               service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' :
+               service.purchaseMode === 'PLAN' ? 'Get Started' :
+               'Request Quote'}
             </Link>
           </div>
         </Card.Body>
