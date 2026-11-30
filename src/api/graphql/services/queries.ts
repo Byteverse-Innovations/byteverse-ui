@@ -24,12 +24,7 @@ export const getIndividualItem = graphql(`
       previewUrl
       includes
       isAddOn
-      tiers {
-        name
-        price
-        chargeAmount
-        includes
-      }
+      tiers
     }
   }
   `
@@ -59,12 +54,7 @@ export const listAllServices = graphql(`
       previewUrl
       includes
       isAddOn
-      tiers {
-        name
-        price
-        chargeAmount
-        includes
-      }
+      tiers
     }
   }
 `)
@@ -93,12 +83,7 @@ export const listMainSiteServices = graphql(`
       previewUrl
       includes
       isAddOn
-      tiers {
-        name
-        price
-        chargeAmount
-        includes
-      }
+      tiers
     }
   }
 `)

@@ -1,3 +1,10 @@
+scalar AWSJSON
+scalar AWSDate
+scalar AWSDateTime
+scalar AWSTimestamp
+scalar AWSEmail
+scalar AWSURL
+
 type ServiceTier {
   name: String!
   price: String
@@ -27,7 +34,7 @@ type Service {
   previewUrl: String
   includes: [String!]
   isAddOn: Boolean
-  tiers: [ServiceTier!]
+  tiers: AWSJSON
 }
 
 type LineItem {
@@ -470,7 +477,7 @@ input CreateServiceInput {
   previewUrl: String
   includes: [String!]
   isAddOn: Boolean
-  tiers: [ServiceTierInput!]
+  tiers: AWSJSON
 }
 
 input UpdateServiceInput {
@@ -492,7 +499,7 @@ input UpdateServiceInput {
   previewUrl: String
   includes: [String!]
   isAddOn: Boolean
-  tiers: [ServiceTierInput!]
+  tiers: AWSJSON
 }
 
 input CompleteNotionOAuthInput {

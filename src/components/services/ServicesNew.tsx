@@ -24,8 +24,22 @@ type Service = {
   previewUrl?: string | null
   includes?: (string | null)[] | null
   isAddOn?: boolean | null
-  tiers?: (ServiceTier | null)[] | null
+  tiers?: any
   sortOrder?: number | null
+}
+
+// Safely parse tiers from AWSJSON (string or already-parsed object)
+const parseTiers = (tiersData: any): ServiceTier[] => {
+  if (!tiersData) return []
+  try {
+    if (typeof tiersData === 'string') {
+      const parsed = JSON.parse(tiersData)
+      return Array.isArray(parsed) ? parsed : []
+    }
+    return Array.isArray(tiersData) ? tiersData : []
+  } catch {
+    return []
+  }
 }
 
 const ServicesNew: React.FC = () => {
@@ -42,8 +56,14 @@ const ServicesNew: React.FC = () => {
   }, [])
 
   useEffect(() => {
+    if (isError && error) {
+      console.error('Error loading services:', error)
+    }
+  }, [isError, error])
+
+  useEffect(() => {
     if (data?.listMainSiteServices) {
-      const services = data.listMainSiteServices as Service[]
+      const services = (data.listMainSiteServices as Service[]).filter(s => s && s.id && s.name)
       const grouped: { [key: string]: Service[] } = {}
       
       services.forEach(service => {
@@ -93,7 +113,8 @@ const ServicesNew: React.FC = () => {
   }
 
   const renderServiceCard = (service: Service) => {
-    if (service.tiers && service.tiers.length > 0) {
+    const tiers = parseTiers(service.tiers)
+    if (tiers.length > 0) {
       return (
         <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
           <Card.Header>
@@ -104,7 +125,7 @@ const ServicesNew: React.FC = () => {
           <Card.Body className="d-flex flex-column">
             <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
             <div className="mb-3">
-              {service.tiers.map((tier, idx) => (
+              {tiers.map((tier, idx) => (
                 tier && (
                   <div key={idx} className="mb-3 p-3 bg-dark-subtle rounded">
                     <h6 className="text-white mb-2">{tier.name}</h6>
@@ -223,7 +244,7 @@ const ServicesNew: React.FC = () => {
           </Row>
         )}
 
-        {isError && (
+        {!isLoading && isError && Object.keys(servicesBySection).length === 0 && (
           <Row className="justify-content-center">
             <Col md={8}>
               <Alert variant="danger">
@@ -234,7 +255,7 @@ const ServicesNew: React.FC = () => {
           </Row>
         )}
 
-        {!isLoading && !isError && (
+        {!isLoading && Object.keys(servicesBySection).length > 0 && (
           <div className="fade-in">
             {sectionOrder.map(sectionKey => {
               const services = servicesBySection[sectionKey]

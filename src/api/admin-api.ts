@@ -330,7 +330,7 @@ const CREATE_SERVICE = `
     createService(input: $input) {
       id name description price category servicePillar pricingModel targetClient estimatedDuration showOnMainSite isActive createdAt updatedAt
       purchaseMode chargeAmount rateType section sortOrder previewUrl includes isAddOn
-      tiers { name price chargeAmount includes }
+      tiers
     }
   }
 `
@@ -339,7 +339,7 @@ const UPDATE_SERVICE = `
     updateService(id: $id, input: $input) {
       id name description price category servicePillar pricingModel targetClient estimatedDuration showOnMainSite isActive createdAt updatedAt
       purchaseMode chargeAmount rateType section sortOrder previewUrl includes isAddOn
-      tiers { name price chargeAmount includes }
+      tiers
     }
   }
 `
