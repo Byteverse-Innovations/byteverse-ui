@@ -5,6 +5,7 @@ import { useListMainSiteServicesQuery } from '../../api/operations/ops'
 import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-react'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
+import AddonPicker from './AddonPicker'
 import './services.scss'
 
 type ServiceTier = {
@@ -128,6 +129,29 @@ const ServicesNew: React.FC = () => {
   }
 
   const renderServiceCard = (service: Service) => {
+    const [selectedAddons, setSelectedAddons] = useState<string[]>([])
+    const [addonTotal, setAddonTotal] = useState(0)
+    const [displayTotal, setDisplayTotal] = useState('')
+    
+    const isPackageOrConsult = service.section === 'PACKAGES' || service.section === 'CONSULT_PACKAGES'
+    const basePrice = service.chargeAmount || 0
+    
+    const handleAddonChange = (addons: string[], total: number, display: string) => {
+      setSelectedAddons(addons)
+      setAddonTotal(total)
+      setDisplayTotal(display)
+    }
+    
+    const getActionLink = () => {
+      const params = new URLSearchParams()
+      params.set('service', service.name)
+      if (selectedAddons.length > 0) {
+        params.set('addons', selectedAddons.join(','))
+        params.set('total', displayTotal)
+      }
+      return `/contact?${params.toString()}`
+    }
+    
     const tiers = parseTiers(service.tiers)
     if (tiers.length > 0) {
       return (
@@ -199,9 +223,23 @@ const ServicesNew: React.FC = () => {
               </ul>
             </div>
           )}
+          
+          {isPackageOrConsult && graphqlClient && (
+            <AddonPicker
+              packagePrice={basePrice}
+              packageRateType={service.rateType}
+              graphqlClient={graphqlClient}
+              onSelectionChange={handleAddonChange}
+            />
+          )}
 
           <div className="mt-auto">
-            {service.price && (
+            {displayTotal && (
+              <div className="text-center mb-2">
+                <strong className="text-primary">Total: {displayTotal}</strong>
+              </div>
+            )}
+            {service.price && !displayTotal && (
               <div className="d-flex align-items-center mb-3">
                 <DollarSign size={20} className="text-primary me-2" />
                 <h5 className="text-white mb-0">{service.price}</h5>
@@ -213,7 +251,7 @@ const ServicesNew: React.FC = () => {
               </Link>
             )}
             <Link 
-              to={`/contact?service=${encodeURIComponent(service.name)}`}
+              to={getActionLink()}
               className="btn btn-primary w-100"
             >
               {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
