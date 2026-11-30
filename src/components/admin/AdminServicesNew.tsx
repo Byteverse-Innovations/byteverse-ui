@@ -7,6 +7,20 @@ import * as adminApi from '../../api/admin-api'
 import type { Service, ServiceTier } from '../../api/admin-api'
 import AdminPageHeader from './AdminPageHeader'
 
+// Safely parse tiers from AWSJSON (string or already-parsed object)
+const parseTiers = (tiersData: any): ServiceTier[] => {
+  if (!tiersData) return []
+  try {
+    if (typeof tiersData === 'string') {
+      const parsed = JSON.parse(tiersData)
+      return Array.isArray(parsed) ? parsed : []
+    }
+    return Array.isArray(tiersData) ? tiersData : []
+  } catch {
+    return []
+  }
+}
+
 export default function AdminServices() {
   const queryClient = useQueryClient()
   const [showModal, setShowModal] = useState(false)
@@ -360,9 +374,10 @@ function ServiceForm({
   const [previewUrl, setPreviewUrl] = useState(service?.previewUrl ?? '')
   const [includes, setIncludes] = useState((service?.includes ?? []).join('\n'))
   const [isAddOn, setIsAddOn] = useState(service?.isAddOn ?? false)
-  const [tiersJson, setTiersJson] = useState(
-    service?.tiers ? JSON.stringify(service.tiers, null, 2) : ''
-  )
+  const [tiersJson, setTiersJson] = useState(() => {
+    const tiers = parseTiers(service?.tiers)
+    return tiers.length > 0 ? JSON.stringify(tiers, null, 2) : ''
+  })
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault()
