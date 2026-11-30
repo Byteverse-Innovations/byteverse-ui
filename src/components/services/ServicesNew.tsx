@@ -2,7 +2,7 @@ import React, { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Badge, Spinner, Alert, Button } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { useListMainSiteServicesQuery } from '../../api/operations/ops'
-import { DollarSign, Clock, Package, Zap, Shield, Wrench } from 'lucide-react'
+import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-react'
 import './services.scss'
 
 type ServiceTier = {
@@ -67,11 +67,21 @@ const ServicesNew: React.FC = () => {
       const grouped: { [key: string]: Service[] } = {}
       
       services.forEach(service => {
-        const section = service.section || 'OTHER'
-        if (!grouped[section]) {
-          grouped[section] = []
+        // Group add-ons separately
+        if (service.isAddOn || service.section === 'ADDONS') {
+          if (!grouped['ADDONS']) {
+            grouped['ADDONS'] = []
+          }
+          grouped['ADDONS'].push(service)
+        } else {
+          const section = service.section || null
+          if (section) {
+            if (!grouped[section]) {
+              grouped[section] = []
+            }
+            grouped[section].push(service)
+          }
         }
-        grouped[section].push(service)
       })
 
       Object.keys(grouped).forEach(section => {
@@ -88,6 +98,7 @@ const ServicesNew: React.FC = () => {
       case 'CONSULT_PACKAGES': return <Shield size={24} />
       case 'PLANS': return <Zap size={24} />
       case 'ONSITE': return <Wrench size={24} />
+      case 'ADDONS': return <Plus size={24} />
       default: return <Package size={24} />
     }
   }
@@ -98,6 +109,7 @@ const ServicesNew: React.FC = () => {
       case 'CONSULT_PACKAGES': return 'Consultation Packages'
       case 'PLANS': return 'Ongoing Care & Advisory Plans'
       case 'ONSITE': return 'On-Site Services'
+      case 'ADDONS': return 'Add-ons'
       default: return section
     }
   }
@@ -108,6 +120,7 @@ const ServicesNew: React.FC = () => {
       case 'CONSULT_PACKAGES': return 'Custom consultation packages tailored to your needs'
       case 'PLANS': return 'Monthly plans for ongoing support and strategic guidance'
       case 'ONSITE': return 'Expert on-site IT support and services'
+      case 'ADDONS': return 'Enhance any package with additional features and services'
       default: return ''
     }
   }
@@ -212,7 +225,7 @@ const ServicesNew: React.FC = () => {
     )
   }
 
-  const sectionOrder = ['PACKAGES', 'CONSULT_PACKAGES', 'PLANS', 'ONSITE']
+  const sectionOrder = ['PACKAGES', 'CONSULT_PACKAGES', 'PLANS', 'ONSITE', 'ADDONS']
 
   return (
     <Container fluid className="py-0 site-page">
