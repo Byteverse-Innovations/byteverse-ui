@@ -35,81 +35,79 @@ const OnsitePreview: React.FC = () => {
   return (
     <>
       <SEO title="Onsite Package Preview" description="View details of our Onsite package" canonical="https://byteverseinnov.com/preview/onsite" />
-    <PreviewBase
-      title="On-Site Services Preview"
-      subtitle="Expert on-site IT support and services at your location"
-    >
-      <Row className="mb-5">
-        <Col md={10} className="mx-auto">
-          <Card className="service-card text-white mb-4">
-            <Card.Body>
-              <h3 className="text-white mb-3">Service Checklist Example</h3>
-              <div className="bg-dark p-4 rounded">
-                <div className="mb-3">
-                  <div className="text-primary fw-bold mb-2">Network Setup - Office Visit</div>
-                  <ListGroup variant="flush">
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Survey office layout and device placement
-                    </ListGroup.Item>
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Install and configure router
-                    </ListGroup.Item>
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Set up WiFi with secure password
-                    </ListGroup.Item>
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Connect and test all devices
-                    </ListGroup.Item>
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Configure printer and shared resources
-                    </ListGroup.Item>
-                    <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
-                      ✓ Document network setup and passwords
-                    </ListGroup.Item>
-                  </ListGroup>
+      <PreviewBase
+        title="On-Site Services Preview"
+        subtitle="Expert on-site IT support and services at your location"
+      >
+        <Row className="mb-5">
+          <Col md={10} className="mx-auto">
+            <Card className="service-card text-white mb-4">
+              <Card.Body>
+                <h3 className="text-white mb-3">Service Checklist Example</h3>
+                <div className="bg-dark p-4 rounded">
+                  <div className="mb-3">
+                    <div className="text-primary fw-bold mb-2">Network Setup - Office Visit</div>
+                    <ListGroup variant="flush">
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Survey office layout and device placement
+                      </ListGroup.Item>
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Install and configure router
+                      </ListGroup.Item>
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Set up WiFi with secure password
+                      </ListGroup.Item>
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Connect and test all devices
+                      </ListGroup.Item>
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Configure printer and shared resources
+                      </ListGroup.Item>
+                      <ListGroup.Item className="bg-transparent border-secondary text-white-50 small">
+                        ✓ Document network setup and passwords
+                      </ListGroup.Item>
+                    </ListGroup>
+                  </div>
                 </div>
-              </div>
-            </Card.Body>
-          </Card>
+              </Card.Body>
+            </Card>
 
-          <Row className="g-4">
-            {services.map((service, idx) => {
-              const IconComponent = service.icon
-              return (
-    <>
-      <SEO title="Onsite Package Preview" description="View details of our Onsite package" canonical="https://byteverseinnov.com/preview/onsite" />
-                <Col md={6} key={idx}>
-                  <Card className="service-card text-white h-100">
-                    <Card.Body>
-                      <IconComponent size={32} className="text-primary mb-3" />
-                      <h4 className="text-white mb-2">{service.name}</h4>
-                      <div className="text-primary fs-5 fw-bold mb-3">{service.rate}</div>
-                      <ul className="text-white-50 small mb-0">
-                        {service.details.map((detail, i) => (
-                          <li key={i} className="mb-2">{detail}</li>
-                        ))}
-                      </ul>
-                    </Card.Body>
-                  </Card>
-                </Col>
-              )
-            })}
-          </Row>
+            <Row className="g-4">
+              {services.map((service, idx) => {
+                const IconComponent = service.icon
+                return (
+                  <Col md={6} key={idx}>
+                    <Card className="service-card text-white h-100">
+                      <Card.Body>
+                        <IconComponent size={32} className="text-primary mb-3" />
+                        <h4 className="text-white mb-2">{service.name}</h4>
+                        <div className="text-primary fs-5 fw-bold mb-3">{service.rate}</div>
+                        <ul className="text-white-50 small mb-0">
+                          {service.details.map((detail, i) => (
+                            <li key={i} className="mb-2">{detail}</li>
+                          ))}
+                        </ul>
+                      </Card.Body>
+                    </Card>
+                  </Col>
+                )
+              })}
+            </Row>
 
-          <Card className="service-card text-white mt-4">
-            <Card.Body>
-              <h4 className="text-white mb-3">Service Area</h4>
-              <p className="text-white-50 mb-2">
-                We provide on-site services throughout South Florida, with our primary service area in Hollywood, FL and surrounding communities.
-              </p>
-              <p className="text-white-50 mb-0">
-                <strong className="text-white">Additional trip fee:</strong> $50 for locations outside our standard service area.
-              </p>
-            </Card.Body>
-          </Card>
-        </Col>
-      </Row>
-    </PreviewBase>
+            <Card className="service-card text-white mt-4">
+              <Card.Body>
+                <h4 className="text-white mb-3">Service Area</h4>
+                <p className="text-white-50 mb-2">
+                  We provide on-site services throughout South Florida, with our primary service area in Hollywood, FL and surrounding communities.
+                </p>
+                <p className="text-white-50 mb-0">
+                  <strong className="text-white">Additional trip fee:</strong> $50 for locations outside our standard service area.
+                </p>
+              </Card.Body>
+            </Card>
+          </Col>
+        </Row>
+      </PreviewBase>
     </>
   )
 }
