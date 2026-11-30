@@ -27,7 +27,6 @@ export default function AdminServices() {
   const [editing, setEditing] = useState<Service | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [trackJobId, setTrackJobId] = useState<string | null>(null)
-  const [showDeleteConfirm, setShowDeleteConfirm] = useState<string | null>(null)
 
   const { data: listServicesData, isLoading } = useListAllServicesQuery(graphqlClient)
   const services = listServicesData?.listAllServices ?? []
@@ -245,16 +244,6 @@ export default function AdminServices() {
                                 onClick={() => hideService(s as Service)}
                               >
                                 Hide
-                              </Button>
-                            )}
-                            {!s.showOnMainSite && (
-                              <Button
-                                variant="outline-danger"
-                                size="sm"
-                                className="me-1"
-                                onClick={() => setShowDeleteConfirm(s.id)}
-                              >
-                                Delete
                               </Button>
                             )}
                             {notionStatus?.connected && (
