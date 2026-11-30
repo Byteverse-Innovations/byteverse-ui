@@ -3,6 +3,8 @@ import { Container, Row, Col, Card, ProgressBar } from 'react-bootstrap'
 import { Link } from 'react-router-dom'
 import { Rocket, Star, Handshake, Gem } from 'lucide-react'
 import './about.scss'
+import SEO from '../common/SEO'
+import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 
 const About: React.FC = () => {
   const values = [
@@ -12,8 +14,24 @@ const About: React.FC = () => {
     { title: 'Integrity', description: 'Honest communication and transparent processes are the foundation of our relationships.', Icon: Gem },
   ]
 
+  const jsonLd = [
+    getOrganizationSchema(),
+    getBreadcrumbSchema([
+      { name: 'Home', url: 'https://byteverseinnov.com/' },
+      { name: 'About', url: 'https://byteverseinnov.com/about' }
+    ])
+  ]
+
   return (
-    <Container fluid className="py-0 site-page">
+    <>
+      <SEO
+        title="About Us"
+        description="Meet the Byteverse Innovations team. We're passionate developers, designers, and strategists dedicated to transforming businesses through innovative technology solutions in South Florida."
+        keywords="about Byteverse Innovations, technology team, web development team South Florida, IT consulting Hollywood FL"
+        canonical="https://byteverseinnov.com/about"
+        jsonLd={jsonLd}
+      />
+      <Container fluid className="py-0 site-page">
       {/* Hero */}
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
@@ -168,6 +186,7 @@ const About: React.FC = () => {
         </Row>
       </div>
     </Container>
+    </>
   )
 }
 

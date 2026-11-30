@@ -3,6 +3,8 @@ import { Container, Row, Col, Form, Card, Alert, Accordion } from 'react-bootstr
 import { MapPin, Mail, Phone, Clock, MessageCircle, Calendar, FileText, CheckCircle } from 'lucide-react'
 import { useSubmitContactFormMutation } from '../../api/operations/ops'
 import { useSearchParams } from 'react-router-dom'
+import SEO from '../common/SEO'
+import { getOrganizationSchema, getBreadcrumbSchema, getFAQSchema } from '../../lib/structuredData'
 import './contact.scss'
 
 const Contact: React.FC = () => {
@@ -112,8 +114,40 @@ const Contact: React.FC = () => {
     'Maintenance & Support'
   ]
 
+  const faqs = [
+    {
+      question: 'What is your typical project timeline?',
+      answer: 'Project timelines vary depending on complexity and scope. A simple website might take 2-4 weeks, while a complex web application could take 3-6 months. We provide a detailed timeline during our initial consultation.'
+    },
+    {
+      question: 'Do you provide ongoing support after project completion?',
+      answer: 'Yes, we offer various maintenance and support packages to ensure your application continues to run smoothly after launch. This includes bug fixes, security updates, and performance monitoring.'
+    },
+    {
+      question: 'What technologies do you specialize in?',
+      answer: 'We work with modern technologies including React, Node.js, Python, AWS, and more. Our team stays current with the latest trends and best practices to deliver optimal solutions.'
+    }
+  ]
+
+  const jsonLd = [
+    getOrganizationSchema(),
+    getBreadcrumbSchema([
+      { name: 'Home', url: 'https://byteverseinnov.com/' },
+      { name: 'Contact', url: 'https://byteverseinnov.com/contact' }
+    ]),
+    getFAQSchema(faqs)
+  ]
+
   return (
-    <Container fluid className="py-0 site-page">
+    <>
+      <SEO
+        title="Contact Us"
+        description="Get in touch with Byteverse Innovations. Located in Hollywood, FL, we serve South Florida with professional web development, IT support, and technology consulting services. Call us at +1 (954) 261-3838."
+        keywords="contact Byteverse Innovations, IT support Hollywood FL, web development South Florida contact, technology consulting contact"
+        canonical="https://byteverseinnov.com/contact"
+        jsonLd={jsonLd}
+      />
+      <Container fluid className="py-0 site-page">
       {/* Hero */}
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
@@ -379,6 +413,7 @@ const Contact: React.FC = () => {
         </Row>
       </div>
     </Container>
+    </>
   )
 }
 

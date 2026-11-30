@@ -3,10 +3,27 @@ import { Container, Row, Col, Card } from 'react-bootstrap'
 import { Code2, Settings, Cloud, Lock, Check } from 'lucide-react'
 import './home.scss'
 import { Link } from 'react-router-dom'
+import SEO from '../common/SEO'
+import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 
 const Home: React.FC = () => {
+  const jsonLd = [
+    getOrganizationSchema(),
+    getBreadcrumbSchema([
+      { name: 'Home', url: 'https://byteverseinnov.com/' }
+    ])
+  ]
+
   return (
-    <Container fluid className="py-0 site-page home-page">
+    <>
+      <SEO
+        title="Byteverse Innovations - South Florida Technology Solutions"
+        description="Professional web development, cloud infrastructure, IT support, and technology consulting services in Hollywood, FL and throughout South Florida. Transform your business with reliable technology solutions."
+        keywords="web development South Florida, cloud solutions Hollywood FL, IT support Florida, technology consulting, Byteverse Innovations"
+        canonical="https://byteverseinnov.com/"
+        jsonLd={jsonLd}
+      />
+      <Container fluid className="py-0 site-page home-page">
       {/* Hero */}
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
@@ -178,6 +195,7 @@ const Home: React.FC = () => {
         </Row>
       </div>
     </Container>
+    </>
   )
 }
 
