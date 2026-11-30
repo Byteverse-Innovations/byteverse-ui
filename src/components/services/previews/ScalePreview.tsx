@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Cloud, Server, Shield, Database } from 'lucide-react'
@@ -5,6 +6,8 @@ import PreviewBase from '../PreviewBase'
 
 const ScalePreview: React.FC = () => {
   return (
+    <>
+      <SEO title="Scale Package Preview" description="View details of our Scale package" canonical="https://byteverseinnov.com/preview/scale" />
     <PreviewBase
       title="Scale Package Preview"
       subtitle="Enterprise cloud infrastructure, DevOps, and security hardening"
@@ -94,6 +97,7 @@ const ScalePreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

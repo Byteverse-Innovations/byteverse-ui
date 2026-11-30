@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Layout, PenTool, TrendingUp, FileText } from 'lucide-react'
@@ -5,6 +6,8 @@ import PreviewBase from '../PreviewBase'
 
 const LaunchPreview: React.FC = () => {
   return (
+    <>
+      <SEO title="Launch Package Preview" description="View details of our Launch package" canonical="https://byteverseinnov.com/preview/launch" />
     <PreviewBase
       title="Launch Package Preview"
       subtitle="Custom-designed website with up to 10 pages, blog, and comprehensive SEO"
@@ -72,6 +75,7 @@ const LaunchPreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

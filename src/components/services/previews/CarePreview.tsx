@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card } from 'react-bootstrap'
 import { Server, Bell, Clock, Headphones } from 'lucide-react'
@@ -23,6 +24,8 @@ const CarePreview: React.FC = () => {
   ]
 
   return (
+    <>
+      <SEO title="Care Package Preview" description="View details of our Care package" canonical="https://byteverseinnov.com/preview/care" />
     <PreviewBase
       title="Byteverse Care Preview"
       subtitle="Ongoing maintenance, monitoring, and support to keep your systems running smoothly"
@@ -115,6 +118,7 @@ const CarePreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 

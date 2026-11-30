@@ -1,3 +1,4 @@
+import SEO from '../../common/SEO'
 import React from 'react'
 import { Row, Col, Card, ListGroup } from 'react-bootstrap'
 import { Wrench, Monitor, Wifi, HardDrive } from 'lucide-react'
@@ -32,6 +33,8 @@ const OnsitePreview: React.FC = () => {
   ]
 
   return (
+    <>
+      <SEO title="Onsite Package Preview" description="View details of our Onsite package" canonical="https://byteverseinnov.com/preview/onsite" />
     <PreviewBase
       title="On-Site Services Preview"
       subtitle="Expert on-site IT support and services at your location"
@@ -73,6 +76,8 @@ const OnsitePreview: React.FC = () => {
             {services.map((service, idx) => {
               const IconComponent = service.icon
               return (
+    <>
+      <SEO title="Onsite Package Preview" description="View details of our Onsite package" canonical="https://byteverseinnov.com/preview/onsite" />
                 <Col md={6} key={idx}>
                   <Card className="service-card text-white h-100">
                     <Card.Body>
@@ -105,6 +110,7 @@ const OnsitePreview: React.FC = () => {
         </Col>
       </Row>
     </PreviewBase>
+    </>
   )
 }
 
