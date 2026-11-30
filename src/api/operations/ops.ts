@@ -23,6 +23,12 @@ export type Scalars = {
   Boolean: { input: boolean; output: boolean; }
   Int: { input: number; output: number; }
   Float: { input: number; output: number; }
+  AWSDate: { input: any; output: any; }
+  AWSDateTime: { input: any; output: any; }
+  AWSEmail: { input: any; output: any; }
+  AWSJSON: { input: any; output: any; }
+  AWSTimestamp: { input: any; output: any; }
+  AWSURL: { input: any; output: any; }
 };
 
 export type Audit = {
@@ -242,7 +248,7 @@ export type CreateServiceInput = {
   showOnMainSite?: InputMaybe<Scalars['Boolean']['input']>;
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
   targetClient?: InputMaybe<Array<Scalars['String']['input']>>;
-  tiers?: InputMaybe<Array<ServiceTierInput>>;
+  tiers?: InputMaybe<Scalars['AWSJSON']['input']>;
 };
 
 export type Invoice = {
@@ -603,7 +609,7 @@ export type Service = {
   showOnMainSite?: Maybe<Scalars['Boolean']['output']>;
   sortOrder?: Maybe<Scalars['Int']['output']>;
   targetClient?: Maybe<Array<Scalars['String']['output']>>;
-  tiers?: Maybe<Array<ServiceTier>>;
+  tiers?: Maybe<Scalars['AWSJSON']['output']>;
   updatedAt?: Maybe<Scalars['String']['output']>;
 };
 
@@ -710,7 +716,7 @@ export type UpdateServiceInput = {
   showOnMainSite?: InputMaybe<Scalars['Boolean']['input']>;
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
   targetClient?: InputMaybe<Array<Scalars['String']['input']>>;
-  tiers?: InputMaybe<Array<ServiceTierInput>>;
+  tiers?: InputMaybe<Scalars['AWSJSON']['input']>;
 };
 
 export type SubmitContactFormMutationVariables = Exact<{
@@ -725,17 +731,17 @@ export type GetIndividualItemQueryVariables = Exact<{
 }>;
 
 
-export type GetIndividualItemQuery = { __typename?: 'Query', getIndividualItem?: { __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null } | null };
+export type GetIndividualItemQuery = { __typename?: 'Query', getIndividualItem?: { __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: any | null } | null };
 
 export type ListAllServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllServicesQuery = { __typename?: 'Query', listAllServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null }> };
+export type ListAllServicesQuery = { __typename?: 'Query', listAllServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: any | null }> };
 
 export type ListMainSiteServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListMainSiteServicesQuery = { __typename?: 'Query', listMainSiteServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null }> };
+export type ListMainSiteServicesQuery = { __typename?: 'Query', listMainSiteServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: any | null }> };
 
 
 
@@ -789,12 +795,7 @@ export const GetIndividualItemDocument = `
     previewUrl
     includes
     isAddOn
-    tiers {
-      name
-      price
-      chargeAmount
-      includes
-    }
+    tiers
   }
 }
     `;
@@ -841,12 +842,7 @@ export const ListAllServicesDocument = `
     previewUrl
     includes
     isAddOn
-    tiers {
-      name
-      price
-      chargeAmount
-      includes
-    }
+    tiers
   }
 }
     `;
@@ -893,12 +889,7 @@ export const ListMainSiteServicesDocument = `
     previewUrl
     includes
     isAddOn
-    tiers {
-      name
-      price
-      chargeAmount
-      includes
-    }
+    tiers
   }
 }
     `;
