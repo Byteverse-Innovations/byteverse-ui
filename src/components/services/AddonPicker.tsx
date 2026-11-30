@@ -36,21 +36,31 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
   }, [selectedAddons, packagePrice])
 
   const calculateTotal = () => {
-    if (!packagePrice) {
-      onSelectionChange(Array.from(selectedAddons), 0, '$0')
+    if (!packagePrice || selectedAddons.size === 0) {
+      onSelectionChange(Array.from(selectedAddons), 0, '')
       return
     }
 
     let additionalCost = 0
     let percentMultiplier = 1
     let isStartingAt = packageRateType === 'STARTING_AT'
+    let hasStartingAtAddon = false
 
     selectedAddons.forEach(addonId => {
       const addon = addons.find(a => a.id === addonId)
       if (!addon) return
 
-      if (addon.rateType === 'PERCENT' && addon.chargeAmount) {
+      if (addon.rateType === 'STARTING_AT') {
+        hasStartingAtAddon = true
+        if (addon.chargeAmount) {
+          additionalCost += addon.chargeAmount
+        }
+      } else if (addon.rateType === 'PERCENT' && addon.chargeAmount) {
         percentMultiplier += addon.chargeAmount / 100
+      } else if (addon.rateType === 'FLAT' || addon.rateType === 'MONTHLY' || addon.rateType === 'HOURLY' || addon.rateType === 'PER_UNIT') {
+        if (addon.chargeAmount) {
+          additionalCost += addon.chargeAmount
+        }
       } else if (addon.chargeAmount) {
         additionalCost += addon.chargeAmount
       }
@@ -58,7 +68,8 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
 
     const baseWithPercent = packagePrice * percentMultiplier
     const total = baseWithPercent + additionalCost
-    const displayTotal = isStartingAt ? `from $${total.toFixed(0)}` : `$${total.toFixed(0)}`
+    const showFromPrice = isStartingAt || hasStartingAtAddon
+    const displayTotal = showFromPrice ? `from $${total.toFixed(0)}` : `$${total.toFixed(0)}`
 
     onSelectionChange(Array.from(selectedAddons), total, displayTotal)
   }

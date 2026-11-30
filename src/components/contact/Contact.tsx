@@ -10,6 +10,24 @@ import './contact.scss'
 const Contact: React.FC = () => {
   const [searchParams] = useSearchParams()
   const serviceFromQuery = searchParams.get('service')
+  const addonsFromQuery = searchParams.get('addons')
+  const totalFromQuery = searchParams.get('total')
+  
+  const buildInitialMessage = () => {
+    let message = ''
+    if (serviceFromQuery) {
+      message = `I'm interested in ${serviceFromQuery}.`
+      if (addonsFromQuery) {
+        const addonList = addonsFromQuery.split(',').join(', ')
+        message += ` Add-ons: ${addonList}.`
+      }
+      if (totalFromQuery) {
+        message += ` Total: ${totalFromQuery}.`
+      }
+      message += ' '
+    }
+    return message
+  }
   
   const [formData, setFormData] = useState({
     name: '',
@@ -17,7 +35,7 @@ const Contact: React.FC = () => {
     phone: '',
     company: '',
     subject: serviceFromQuery || '',
-    message: serviceFromQuery ? `I'm interested in ${serviceFromQuery}. ` : ''
+    message: buildInitialMessage()
   })
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
