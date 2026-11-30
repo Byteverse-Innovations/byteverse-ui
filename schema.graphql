@@ -1,8 +1,15 @@
+type ServiceTier {
+  name: String!
+  price: String
+  chargeAmount: Float
+  includes: [String!]
+}
+
 type Service {
   id: ID!
   name: String!
   description: String
-  price: Float
+  price: String
   category: String
   servicePillar: String
   pricingModel: String
@@ -12,6 +19,15 @@ type Service {
   isActive: Boolean
   createdAt: String
   updatedAt: String
+  purchaseMode: String
+  chargeAmount: Float
+  rateType: String
+  section: String
+  sortOrder: Int
+  previewUrl: String
+  includes: [String!]
+  isAddOn: Boolean
+  tiers: [ServiceTier!]
 }
 
 type LineItem {
@@ -102,6 +118,7 @@ type ContactSubmission {
 type Query {
   getIndividualItem(id: ID!): Service @aws_api_key
   listAllServices: [Service!]! @aws_api_key
+  listMainSiteServices: [Service!]! @aws_api_key
   getQuoteByToken(token: String!): Quote @aws_api_key
   listQuotes: [Quote!]! @aws_cognito_user_pools
   getQuote(id: ID!): Quote @aws_cognito_user_pools
@@ -427,10 +444,17 @@ type Mutation {
   deleteAudit(id: ID!): Boolean @aws_cognito_user_pools
 }
 
+input ServiceTierInput {
+  name: String!
+  price: String
+  chargeAmount: Float
+  includes: [String!]
+}
+
 input CreateServiceInput {
   name: String!
   description: String
-  price: Float
+  price: String
   category: String
   servicePillar: String
   pricingModel: String
@@ -438,12 +462,21 @@ input CreateServiceInput {
   estimatedDuration: String
   showOnMainSite: Boolean
   isActive: Boolean
+  purchaseMode: String
+  chargeAmount: Float
+  rateType: String
+  section: String
+  sortOrder: Int
+  previewUrl: String
+  includes: [String!]
+  isAddOn: Boolean
+  tiers: [ServiceTierInput!]
 }
 
 input UpdateServiceInput {
   name: String
   description: String
-  price: Float
+  price: String
   category: String
   servicePillar: String
   pricingModel: String
@@ -451,6 +484,15 @@ input UpdateServiceInput {
   estimatedDuration: String
   showOnMainSite: Boolean
   isActive: Boolean
+  purchaseMode: String
+  chargeAmount: Float
+  rateType: String
+  section: String
+  sortOrder: Int
+  previewUrl: String
+  includes: [String!]
+  isAddOn: Boolean
+  tiers: [ServiceTierInput!]
 }
 
 input CompleteNotionOAuthInput {

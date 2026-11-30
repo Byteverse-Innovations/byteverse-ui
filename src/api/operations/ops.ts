@@ -25,6 +25,130 @@ export type Scalars = {
   Float: { input: number; output: number; }
 };
 
+export type Audit = {
+  __typename?: 'Audit';
+  auditedAt?: Maybe<Scalars['String']['output']>;
+  auditor?: Maybe<Scalars['String']['output']>;
+  clientEmail?: Maybe<Scalars['String']['output']>;
+  clientName?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  sections: Array<AuditRunSection>;
+  status: Scalars['String']['output'];
+  summary?: Maybe<Scalars['String']['output']>;
+  target: Scalars['String']['output'];
+  templateId?: Maybe<Scalars['String']['output']>;
+  templateName?: Maybe<Scalars['String']['output']>;
+  templateVersion?: Maybe<Scalars['Int']['output']>;
+  title: Scalars['String']['output'];
+  updatedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type AuditItem = {
+  __typename?: 'AuditItem';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  referenceUrl?: Maybe<Scalars['String']['output']>;
+  remediation?: Maybe<Scalars['String']['output']>;
+  sortOrder?: Maybe<Scalars['Int']['output']>;
+};
+
+export type AuditItemInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  label: Scalars['String']['input'];
+  referenceUrl?: InputMaybe<Scalars['String']['input']>;
+  remediation?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+};
+
+export type AuditRunItem = {
+  __typename?: 'AuditRunItem';
+  assignee?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  dueDate?: Maybe<Scalars['String']['output']>;
+  evidenceUrl?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  label: Scalars['String']['output'];
+  note?: Maybe<Scalars['String']['output']>;
+  referenceUrl?: Maybe<Scalars['String']['output']>;
+  remediation?: Maybe<Scalars['String']['output']>;
+  severity?: Maybe<Scalars['String']['output']>;
+  sortOrder?: Maybe<Scalars['Int']['output']>;
+  status?: Maybe<Scalars['String']['output']>;
+};
+
+export type AuditRunItemInput = {
+  assignee?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  dueDate?: InputMaybe<Scalars['String']['input']>;
+  evidenceUrl?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  label: Scalars['String']['input'];
+  note?: InputMaybe<Scalars['String']['input']>;
+  referenceUrl?: InputMaybe<Scalars['String']['input']>;
+  remediation?: InputMaybe<Scalars['String']['input']>;
+  severity?: InputMaybe<Scalars['String']['input']>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type AuditRunSection = {
+  __typename?: 'AuditRunSection';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  items: Array<AuditRunItem>;
+  sortOrder?: Maybe<Scalars['Int']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type AuditRunSectionInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  items: Array<AuditRunItemInput>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+  title: Scalars['String']['input'];
+};
+
+export type AuditSection = {
+  __typename?: 'AuditSection';
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  items: Array<AuditItem>;
+  sortOrder?: Maybe<Scalars['Int']['output']>;
+  title: Scalars['String']['output'];
+};
+
+export type AuditSectionInput = {
+  description?: InputMaybe<Scalars['String']['input']>;
+  id?: InputMaybe<Scalars['ID']['input']>;
+  items: Array<AuditItemInput>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
+  title: Scalars['String']['input'];
+};
+
+export enum AuditStatus {
+  Archived = 'ARCHIVED',
+  Completed = 'COMPLETED',
+  Draft = 'DRAFT',
+  InProgress = 'IN_PROGRESS'
+}
+
+export type AuditTemplate = {
+  __typename?: 'AuditTemplate';
+  category?: Maybe<Scalars['String']['output']>;
+  createdAt?: Maybe<Scalars['String']['output']>;
+  createdBy?: Maybe<Scalars['String']['output']>;
+  description?: Maybe<Scalars['String']['output']>;
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  sections: Array<AuditSection>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+  version?: Maybe<Scalars['Int']['output']>;
+};
+
 export type CompleteNotionOAuthInput = {
   code: Scalars['String']['input'];
   state: Scalars['String']['input'];
@@ -57,6 +181,28 @@ export type ContactSubmission = {
   subject: Scalars['String']['output'];
 };
 
+export type CreateAuditInput = {
+  auditedAt?: InputMaybe<Scalars['String']['input']>;
+  auditor?: InputMaybe<Scalars['String']['input']>;
+  clientEmail?: InputMaybe<Scalars['String']['input']>;
+  clientName?: InputMaybe<Scalars['String']['input']>;
+  sections?: InputMaybe<Array<AuditRunSectionInput>>;
+  status?: InputMaybe<AuditStatus>;
+  summary?: InputMaybe<Scalars['String']['input']>;
+  target: Scalars['String']['input'];
+  templateId?: InputMaybe<Scalars['String']['input']>;
+  templateName?: InputMaybe<Scalars['String']['input']>;
+  templateVersion?: InputMaybe<Scalars['Int']['input']>;
+  title: Scalars['String']['input'];
+};
+
+export type CreateAuditTemplateInput = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  name: Scalars['String']['input'];
+  sections: Array<AuditSectionInput>;
+};
+
 export type CreateInvoiceInput = {
   clientEmail: Scalars['String']['input'];
   clientName: Scalars['String']['input'];
@@ -70,6 +216,8 @@ export type CreateQuoteInput = {
   clientEmail: Scalars['String']['input'];
   clientName: Scalars['String']['input'];
   lineItems: Array<LineItemInput>;
+  monthlyCostEstimate?: InputMaybe<Scalars['String']['input']>;
+  quoteSummary?: InputMaybe<Scalars['String']['input']>;
   status: QuoteStatus;
   timelineEvents?: InputMaybe<Array<TimelineEventInput>>;
   total: Scalars['Float']['input'];
@@ -77,15 +225,24 @@ export type CreateQuoteInput = {
 
 export type CreateServiceInput = {
   category?: InputMaybe<Scalars['String']['input']>;
+  chargeAmount?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   estimatedDuration?: InputMaybe<Scalars['String']['input']>;
+  includes?: InputMaybe<Array<Scalars['String']['input']>>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isAddOn?: InputMaybe<Scalars['Boolean']['input']>;
   name: Scalars['String']['input'];
-  price?: InputMaybe<Scalars['Float']['input']>;
+  previewUrl?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['String']['input']>;
   pricingModel?: InputMaybe<Scalars['String']['input']>;
+  purchaseMode?: InputMaybe<Scalars['String']['input']>;
+  rateType?: InputMaybe<Scalars['String']['input']>;
+  section?: InputMaybe<Scalars['String']['input']>;
   servicePillar?: InputMaybe<Scalars['String']['input']>;
   showOnMainSite?: InputMaybe<Scalars['Boolean']['input']>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
   targetClient?: InputMaybe<Array<Scalars['String']['input']>>;
+  tiers?: InputMaybe<Array<ServiceTierInput>>;
 };
 
 export type Invoice = {
@@ -139,8 +296,13 @@ export type Mutation = {
   acceptQuote?: Maybe<Quote>;
   completeNotionOAuth: NotionIntegrationStatus;
   convertQuoteToInvoice?: Maybe<Invoice>;
+  createAudit: Audit;
+  createAuditFromTemplate: Audit;
+  createAuditTemplate: AuditTemplate;
   createQuote?: Maybe<Quote>;
   createService?: Maybe<Service>;
+  deleteAudit?: Maybe<Scalars['Boolean']['output']>;
+  deleteAuditTemplate?: Maybe<Scalars['Boolean']['output']>;
   deleteQuote?: Maybe<Scalars['Boolean']['output']>;
   deleteService?: Maybe<Scalars['Boolean']['output']>;
   generateQuoteClientPackage?: Maybe<Quote>;
@@ -151,7 +313,12 @@ export type Mutation = {
   queuePushServiceToNotion: NotionSyncJob;
   queueSyncQuotesToNotion: NotionSyncJob;
   queueSyncServicesFromNotion: NotionSyncJob;
+  seedDefaultAuditTemplates: Array<AuditTemplate>;
+  setAuditStatus?: Maybe<Audit>;
   submitContactForm: ContactFormResponse;
+  updateAudit?: Maybe<Audit>;
+  updateAuditItem?: Maybe<Audit>;
+  updateAuditTemplate?: Maybe<AuditTemplate>;
   updateQuote?: Maybe<Quote>;
   updateService?: Maybe<Service>;
 };
@@ -173,6 +340,22 @@ export type MutationConvertQuoteToInvoiceArgs = {
 };
 
 
+export type MutationCreateAuditArgs = {
+  input: CreateAuditInput;
+};
+
+
+export type MutationCreateAuditFromTemplateArgs = {
+  input: CreateAuditInput;
+  templateId: Scalars['ID']['input'];
+};
+
+
+export type MutationCreateAuditTemplateArgs = {
+  input: CreateAuditTemplateInput;
+};
+
+
 export type MutationCreateQuoteArgs = {
   input: CreateQuoteInput;
 };
@@ -180,6 +363,16 @@ export type MutationCreateQuoteArgs = {
 
 export type MutationCreateServiceArgs = {
   input: CreateServiceInput;
+};
+
+
+export type MutationDeleteAuditArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type MutationDeleteAuditTemplateArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -218,8 +411,34 @@ export type MutationQueuePushServiceToNotionArgs = {
 };
 
 
+export type MutationSetAuditStatusArgs = {
+  id: Scalars['ID']['input'];
+  status: AuditStatus;
+};
+
+
 export type MutationSubmitContactFormArgs = {
   input: ContactFormInput;
+};
+
+
+export type MutationUpdateAuditArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateAuditInput;
+};
+
+
+export type MutationUpdateAuditItemArgs = {
+  auditId: Scalars['ID']['input'];
+  input: UpdateAuditRunItemInput;
+  itemId: Scalars['ID']['input'];
+  sectionId: Scalars['ID']['input'];
+};
+
+
+export type MutationUpdateAuditTemplateArgs = {
+  id: Scalars['ID']['input'];
+  input: UpdateAuditTemplateInput;
 };
 
 
@@ -263,17 +482,32 @@ export type NotionSyncJob = {
 
 export type Query = {
   __typename?: 'Query';
+  getAudit?: Maybe<Audit>;
+  getAuditTemplate?: Maybe<AuditTemplate>;
   getIndividualItem?: Maybe<Service>;
   getInvoice?: Maybe<Invoice>;
   getQuote?: Maybe<Quote>;
   getQuoteByToken?: Maybe<Quote>;
   getQuoteClientPackageDownload: QuoteClientPackageDownload;
   listAllServices: Array<Service>;
+  listAuditTemplates: Array<AuditTemplate>;
+  listAudits: Array<Audit>;
   listContactSubmissions: Array<ContactSubmission>;
   listInvoices: Array<Invoice>;
+  listMainSiteServices: Array<Service>;
   listQuotes: Array<Quote>;
   notionIntegrationStatus: NotionIntegrationStatus;
   notionSyncJob?: Maybe<NotionSyncJob>;
+};
+
+
+export type QueryGetAuditArgs = {
+  id: Scalars['ID']['input'];
+};
+
+
+export type QueryGetAuditTemplateArgs = {
+  id: Scalars['ID']['input'];
 };
 
 
@@ -314,7 +548,9 @@ export type Quote = {
   createdBy?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
   lineItems: Array<LineItem>;
+  monthlyCostEstimate?: Maybe<Scalars['String']['output']>;
   quoteAssetsPrefix?: Maybe<Scalars['String']['output']>;
+  quoteSummary?: Maybe<Scalars['String']['output']>;
   status: QuoteStatus;
   timelineEvents?: Maybe<Array<TimelineEvent>>;
   token?: Maybe<Scalars['String']['output']>;
@@ -348,18 +584,42 @@ export enum QuoteStatus {
 export type Service = {
   __typename?: 'Service';
   category?: Maybe<Scalars['String']['output']>;
+  chargeAmount?: Maybe<Scalars['Float']['output']>;
   createdAt?: Maybe<Scalars['String']['output']>;
   description?: Maybe<Scalars['String']['output']>;
   estimatedDuration?: Maybe<Scalars['String']['output']>;
   id: Scalars['ID']['output'];
+  includes?: Maybe<Array<Scalars['String']['output']>>;
   isActive?: Maybe<Scalars['Boolean']['output']>;
+  isAddOn?: Maybe<Scalars['Boolean']['output']>;
   name: Scalars['String']['output'];
-  price?: Maybe<Scalars['Float']['output']>;
+  previewUrl?: Maybe<Scalars['String']['output']>;
+  price?: Maybe<Scalars['String']['output']>;
   pricingModel?: Maybe<Scalars['String']['output']>;
+  purchaseMode?: Maybe<Scalars['String']['output']>;
+  rateType?: Maybe<Scalars['String']['output']>;
+  section?: Maybe<Scalars['String']['output']>;
   servicePillar?: Maybe<Scalars['String']['output']>;
   showOnMainSite?: Maybe<Scalars['Boolean']['output']>;
+  sortOrder?: Maybe<Scalars['Int']['output']>;
   targetClient?: Maybe<Array<Scalars['String']['output']>>;
+  tiers?: Maybe<Array<ServiceTier>>;
   updatedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export type ServiceTier = {
+  __typename?: 'ServiceTier';
+  chargeAmount?: Maybe<Scalars['Float']['output']>;
+  includes?: Maybe<Array<Scalars['String']['output']>>;
+  name: Scalars['String']['output'];
+  price?: Maybe<Scalars['String']['output']>;
+};
+
+export type ServiceTierInput = {
+  chargeAmount?: InputMaybe<Scalars['Float']['input']>;
+  includes?: InputMaybe<Array<Scalars['String']['input']>>;
+  name: Scalars['String']['input'];
+  price?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type TimelineEvent = {
@@ -383,6 +643,38 @@ export type TimelineEventInput = {
   startDate: Scalars['String']['input'];
 };
 
+export type UpdateAuditInput = {
+  auditedAt?: InputMaybe<Scalars['String']['input']>;
+  auditor?: InputMaybe<Scalars['String']['input']>;
+  clientEmail?: InputMaybe<Scalars['String']['input']>;
+  clientName?: InputMaybe<Scalars['String']['input']>;
+  sections?: InputMaybe<Array<AuditRunSectionInput>>;
+  status?: InputMaybe<AuditStatus>;
+  summary?: InputMaybe<Scalars['String']['input']>;
+  target?: InputMaybe<Scalars['String']['input']>;
+  title?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateAuditRunItemInput = {
+  assignee?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  dueDate?: InputMaybe<Scalars['String']['input']>;
+  evidenceUrl?: InputMaybe<Scalars['String']['input']>;
+  label?: InputMaybe<Scalars['String']['input']>;
+  note?: InputMaybe<Scalars['String']['input']>;
+  referenceUrl?: InputMaybe<Scalars['String']['input']>;
+  remediation?: InputMaybe<Scalars['String']['input']>;
+  severity?: InputMaybe<Scalars['String']['input']>;
+  status?: InputMaybe<Scalars['String']['input']>;
+};
+
+export type UpdateAuditTemplateInput = {
+  category?: InputMaybe<Scalars['String']['input']>;
+  description?: InputMaybe<Scalars['String']['input']>;
+  name?: InputMaybe<Scalars['String']['input']>;
+  sections?: InputMaybe<Array<AuditSectionInput>>;
+};
+
 export type UpdateInvoiceInput = {
   paidAt?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<InvoiceStatus>;
@@ -392,6 +684,8 @@ export type UpdateQuoteInput = {
   clientEmail?: InputMaybe<Scalars['String']['input']>;
   clientName?: InputMaybe<Scalars['String']['input']>;
   lineItems?: InputMaybe<Array<LineItemInput>>;
+  monthlyCostEstimate?: InputMaybe<Scalars['String']['input']>;
+  quoteSummary?: InputMaybe<Scalars['String']['input']>;
   status?: InputMaybe<QuoteStatus>;
   timelineEvents?: InputMaybe<Array<TimelineEventInput>>;
   total?: InputMaybe<Scalars['Float']['input']>;
@@ -399,15 +693,24 @@ export type UpdateQuoteInput = {
 
 export type UpdateServiceInput = {
   category?: InputMaybe<Scalars['String']['input']>;
+  chargeAmount?: InputMaybe<Scalars['Float']['input']>;
   description?: InputMaybe<Scalars['String']['input']>;
   estimatedDuration?: InputMaybe<Scalars['String']['input']>;
+  includes?: InputMaybe<Array<Scalars['String']['input']>>;
   isActive?: InputMaybe<Scalars['Boolean']['input']>;
+  isAddOn?: InputMaybe<Scalars['Boolean']['input']>;
   name?: InputMaybe<Scalars['String']['input']>;
-  price?: InputMaybe<Scalars['Float']['input']>;
+  previewUrl?: InputMaybe<Scalars['String']['input']>;
+  price?: InputMaybe<Scalars['String']['input']>;
   pricingModel?: InputMaybe<Scalars['String']['input']>;
+  purchaseMode?: InputMaybe<Scalars['String']['input']>;
+  rateType?: InputMaybe<Scalars['String']['input']>;
+  section?: InputMaybe<Scalars['String']['input']>;
   servicePillar?: InputMaybe<Scalars['String']['input']>;
   showOnMainSite?: InputMaybe<Scalars['Boolean']['input']>;
+  sortOrder?: InputMaybe<Scalars['Int']['input']>;
   targetClient?: InputMaybe<Array<Scalars['String']['input']>>;
+  tiers?: InputMaybe<Array<ServiceTierInput>>;
 };
 
 export type SubmitContactFormMutationVariables = Exact<{
@@ -422,12 +725,17 @@ export type GetIndividualItemQueryVariables = Exact<{
 }>;
 
 
-export type GetIndividualItemQuery = { __typename?: 'Query', getIndividualItem?: { __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: number | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null } | null };
+export type GetIndividualItemQuery = { __typename?: 'Query', getIndividualItem?: { __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null } | null };
 
 export type ListAllServicesQueryVariables = Exact<{ [key: string]: never; }>;
 
 
-export type ListAllServicesQuery = { __typename?: 'Query', listAllServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: number | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null }> };
+export type ListAllServicesQuery = { __typename?: 'Query', listAllServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null }> };
+
+export type ListMainSiteServicesQueryVariables = Exact<{ [key: string]: never; }>;
+
+
+export type ListMainSiteServicesQuery = { __typename?: 'Query', listMainSiteServices: Array<{ __typename?: 'Service', category?: string | null, createdAt?: string | null, description?: string | null, isActive?: boolean | null, id: string, name: string, price?: string | null, updatedAt?: string | null, estimatedDuration?: string | null, pricingModel?: string | null, servicePillar?: string | null, showOnMainSite?: boolean | null, targetClient?: Array<string> | null, purchaseMode?: string | null, chargeAmount?: number | null, rateType?: string | null, section?: string | null, sortOrder?: number | null, previewUrl?: string | null, includes?: Array<string> | null, isAddOn?: boolean | null, tiers?: Array<{ __typename?: 'ServiceTier', name: string, price?: string | null, chargeAmount?: number | null, includes?: Array<string> | null }> | null }> };
 
 
 
@@ -473,6 +781,20 @@ export const GetIndividualItemDocument = `
     servicePillar
     showOnMainSite
     targetClient
+    purchaseMode
+    chargeAmount
+    rateType
+    section
+    sortOrder
+    previewUrl
+    includes
+    isAddOn
+    tiers {
+      name
+      price
+      chargeAmount
+      includes
+    }
   }
 }
     `;
@@ -511,6 +833,20 @@ export const ListAllServicesDocument = `
     servicePillar
     showOnMainSite
     targetClient
+    purchaseMode
+    chargeAmount
+    rateType
+    section
+    sortOrder
+    previewUrl
+    includes
+    isAddOn
+    tiers {
+      name
+      price
+      chargeAmount
+      includes
+    }
   }
 }
     `;
@@ -529,6 +865,58 @@ export const useListAllServicesQuery = <
       {
     queryKey: variables === undefined ? ['listAllServices'] : ['listAllServices', variables],
     queryFn: fetcher<ListAllServicesQuery, ListAllServicesQueryVariables>(client, ListAllServicesDocument, variables, headers),
+    ...options
+  }
+    )};
+
+export const ListMainSiteServicesDocument = `
+    query listMainSiteServices {
+  listMainSiteServices {
+    category
+    createdAt
+    description
+    isActive
+    id
+    name
+    price
+    updatedAt
+    estimatedDuration
+    pricingModel
+    servicePillar
+    showOnMainSite
+    targetClient
+    purchaseMode
+    chargeAmount
+    rateType
+    section
+    sortOrder
+    previewUrl
+    includes
+    isAddOn
+    tiers {
+      name
+      price
+      chargeAmount
+      includes
+    }
+  }
+}
+    `;
+
+export const useListMainSiteServicesQuery = <
+      TData = ListMainSiteServicesQuery,
+      TError = unknown
+    >(
+      client: GraphQLClient,
+      variables?: ListMainSiteServicesQueryVariables,
+      options?: Omit<UseQueryOptions<ListMainSiteServicesQuery, TError, TData>, 'queryKey'> & { queryKey?: UseQueryOptions<ListMainSiteServicesQuery, TError, TData>['queryKey'] },
+      headers?: RequestInit['headers']
+    ) => {
+    
+    return useQuery<ListMainSiteServicesQuery, TError, TData>(
+      {
+    queryKey: variables === undefined ? ['listMainSiteServices'] : ['listMainSiteServices', variables],
+    queryFn: fetcher<ListMainSiteServicesQuery, ListMainSiteServicesQueryVariables>(client, ListMainSiteServicesDocument, variables, headers),
     ...options
   }
     )};

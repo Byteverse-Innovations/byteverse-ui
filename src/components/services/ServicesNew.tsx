@@ -1,0 +1,295 @@
+import React, { useEffect, useState } from 'react'
+import { Container, Row, Col, Card, Badge, Spinner, Alert, Button } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
+import { useListMainSiteServicesQuery } from '../../api/operations/ops'
+import { DollarSign, Clock, Package, Zap, Shield, Wrench } from 'lucide-react'
+import './services.scss'
+
+type ServiceTier = {
+  name: string
+  price?: string | null
+  chargeAmount?: number | null
+  includes?: (string | null)[] | null
+}
+
+type Service = {
+  id: string
+  name: string
+  description?: string | null
+  price?: string | null
+  chargeAmount?: number | null
+  section?: string | null
+  purchaseMode?: string | null
+  rateType?: string | null
+  previewUrl?: string | null
+  includes?: (string | null)[] | null
+  isAddOn?: boolean | null
+  tiers?: (ServiceTier | null)[] | null
+  sortOrder?: number | null
+}
+
+const ServicesNew: React.FC = () => {
+  const [graphqlClient, setGraphqlClient] = useState<any>(null)
+  const [servicesBySection, setServicesBySection] = useState<{ [key: string]: Service[] }>({})
+  const { data, isLoading, isError, error } = useListMainSiteServicesQuery(graphqlClient)
+
+  useEffect(() => {
+    const fetchGraphqlClient = async () => {
+      const graphqlClientModule = await import('../../api/clients/graphql-client.mjs')
+      setGraphqlClient(graphqlClientModule.default)
+    }
+    fetchGraphqlClient()
+  }, [])
+
+  useEffect(() => {
+    if (data?.listMainSiteServices) {
+      const services = data.listMainSiteServices as Service[]
+      const grouped: { [key: string]: Service[] } = {}
+      
+      services.forEach(service => {
+        const section = service.section || 'OTHER'
+        if (!grouped[section]) {
+          grouped[section] = []
+        }
+        grouped[section].push(service)
+      })
+
+      Object.keys(grouped).forEach(section => {
+        grouped[section].sort((a, b) => (a.sortOrder || 0) - (b.sortOrder || 0))
+      })
+
+      setServicesBySection(grouped)
+    }
+  }, [data])
+
+  const getSectionIcon = (section: string) => {
+    switch (section) {
+      case 'PACKAGES': return <Package size={24} />
+      case 'CONSULT_PACKAGES': return <Shield size={24} />
+      case 'PLANS': return <Zap size={24} />
+      case 'ONSITE': return <Wrench size={24} />
+      default: return <Package size={24} />
+    }
+  }
+
+  const getSectionTitle = (section: string) => {
+    switch (section) {
+      case 'PACKAGES': return 'Web & Development Packages'
+      case 'CONSULT_PACKAGES': return 'Consultation Packages'
+      case 'PLANS': return 'Ongoing Care & Advisory Plans'
+      case 'ONSITE': return 'On-Site Services'
+      default: return section
+    }
+  }
+
+  const getSectionDescription = (section: string) => {
+    switch (section) {
+      case 'PACKAGES': return 'Complete website and development solutions you can purchase directly'
+      case 'CONSULT_PACKAGES': return 'Custom consultation packages tailored to your needs'
+      case 'PLANS': return 'Monthly plans for ongoing support and strategic guidance'
+      case 'ONSITE': return 'Expert on-site IT support and services'
+      default: return ''
+    }
+  }
+
+  const renderServiceCard = (service: Service) => {
+    if (service.tiers && service.tiers.length > 0) {
+      return (
+        <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+          <Card.Header>
+            <div className="d-flex justify-content-between align-items-start">
+              <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+            </div>
+          </Card.Header>
+          <Card.Body className="d-flex flex-column">
+            <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
+            <div className="mb-3">
+              {service.tiers.map((tier, idx) => (
+                tier && (
+                  <div key={idx} className="mb-3 p-3 bg-dark-subtle rounded">
+                    <h6 className="text-white mb-2">{tier.name}</h6>
+                    {tier.price && <div className="text-primary mb-2 fs-5 fw-bold">{tier.price}</div>}
+                    {tier.includes && tier.includes.length > 0 && (
+                      <ul className="small mb-0 text-white-50">
+                        {tier.includes.map((item, i) => item && <li key={i}>{item}</li>)}
+                      </ul>
+                    )}
+                  </div>
+                )
+              ))}
+            </div>
+            <div className="mt-auto">
+              {service.previewUrl && (
+                <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
+                  See What You Get
+                </Link>
+              )}
+              <Link 
+                to={`/contact?service=${encodeURIComponent(service.name)}`}
+                className="btn btn-primary w-100"
+              >
+                {service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' : 'Get Started'}
+              </Link>
+            </div>
+          </Card.Body>
+        </Card>
+      )
+    }
+
+    return (
+      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+        <Card.Header>
+          <div className="d-flex justify-content-between align-items-start">
+            <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+            {service.rateType && (
+              <Badge bg="secondary" className="opacity-75 ms-2">
+                {service.rateType === 'FLAT' && 'Flat Rate'}
+                {service.rateType === 'HOURLY' && 'Hourly'}
+                {service.rateType === 'MONTHLY' && 'Monthly'}
+                {service.rateType === 'STARTING_AT' && 'Starting At'}
+              </Badge>
+            )}
+          </div>
+        </Card.Header>
+        <Card.Body className="d-flex flex-column">
+          <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
+
+          {service.includes && service.includes.length > 0 && (
+            <div className="mb-3">
+              <h6 className="text-white mb-2">What's Included:</h6>
+              <ul className="small text-white-50">
+                {service.includes.map((item, idx) => item && <li key={idx}>{item}</li>)}
+              </ul>
+            </div>
+          )}
+
+          <div className="mt-auto">
+            {service.price && (
+              <div className="d-flex align-items-center mb-3">
+                <DollarSign size={20} className="text-primary me-2" />
+                <h5 className="text-white mb-0">{service.price}</h5>
+              </div>
+            )}
+            {service.previewUrl && (
+              <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
+                See What You Get
+              </Link>
+            )}
+            <Link 
+              to={`/contact?service=${encodeURIComponent(service.name)}`}
+              className="btn btn-primary w-100"
+            >
+              {service.purchaseMode === 'BUY_NOW' && 'Buy Now'}
+              {service.purchaseMode === 'CONSULT' && 'Request Quote'}
+              {service.purchaseMode === 'ONSITE_BOOK' && 'Book Service'}
+              {service.purchaseMode === 'PLAN' && 'Get Started'}
+              {!service.purchaseMode && 'Get Started'}
+            </Link>
+          </div>
+        </Card.Body>
+      </Card>
+    )
+  }
+
+  const sectionOrder = ['PACKAGES', 'CONSULT_PACKAGES', 'PLANS', 'ONSITE']
+
+  return (
+    <Container fluid className="py-0 site-page">
+      <Row className="mb-0">
+        <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
+          <div className="d-flex flex-column text-center page-hero">
+            <h1 className="page-hero__title text-white">Our Services</h1>
+            <p className="page-hero__lead mb-0 gray-2">
+              Comprehensive technology solutions tailored to your business needs.
+              From concept to deployment, we're here to bring your ideas to life.
+            </p>
+          </div>
+        </Col>
+      </Row>
+
+      <div className="section-break" aria-hidden="true">
+        <span className="section-break__diamond" />
+      </div>
+
+      <div className="page-main px-3 px-md-4 px-lg-5">
+        {isLoading && (
+          <Row className="justify-content-center">
+            <Col className="text-center">
+              <Spinner animation="border" role="status" variant="light">
+                <span className="visually-hidden">Loading...</span>
+              </Spinner>
+              <p className="mt-3 text-white">Loading services...</p>
+            </Col>
+          </Row>
+        )}
+
+        {isError && (
+          <Row className="justify-content-center">
+            <Col md={8}>
+              <Alert variant="danger">
+                <Alert.Heading>Error Loading Services</Alert.Heading>
+                <p>{error instanceof Error ? error.message : 'Failed to load services. Please try again later.'}</p>
+              </Alert>
+            </Col>
+          </Row>
+        )}
+
+        {!isLoading && !isError && (
+          <div className="fade-in">
+            {sectionOrder.map(sectionKey => {
+              const services = servicesBySection[sectionKey]
+              if (!services || services.length === 0) return null
+
+              return (
+                <div key={sectionKey} className="mb-5">
+                  <div className="page-section-intro text-center mx-auto mb-4">
+                    <div className="d-flex align-items-center justify-content-center mb-2">
+                      <span className="text-primary me-2">{getSectionIcon(sectionKey)}</span>
+                      <h2 className="page-section-heading text-white mb-0">
+                        {getSectionTitle(sectionKey)}
+                      </h2>
+                    </div>
+                    <p className="page-section-lead gray-2 mb-0">
+                      {getSectionDescription(sectionKey)}
+                    </p>
+                  </div>
+
+                  <Row className="g-4 mb-4">
+                    {services.map(service => (
+                      <Col lg={4} md={6} sm={12} key={service.id} className="d-flex">
+                        {renderServiceCard(service)}
+                      </Col>
+                    ))}
+                  </Row>
+
+                  <div className="section-break section-break--flip" aria-hidden="true">
+                    <span className="section-break__diamond" />
+                  </div>
+                </div>
+              )
+            })}
+
+            <Row className="mb-0 section-fade-in page-cta-row">
+              <Col lg={8} className="mx-auto text-center">
+                <h2 className="page-section-heading text-white">Need Something Custom?</h2>
+                <p className="page-section-lead gray-2 mb-3">
+                  Every project is unique. Let's discuss your specific requirements and create a tailored solution.
+                </p>
+                <div className="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                  <Link className="btn btn-primary btn-lg" to="/contact">
+                    Get a Custom Quote
+                  </Link>
+                  <Link className="btn btn-outline-light btn-lg cta-btn-secondary" to="/about">
+                    Learn About Us
+                  </Link>
+                </div>
+              </Col>
+            </Row>
+          </div>
+        )}
+      </div>
+    </Container>
+  )
+}
+
+export default ServicesNew

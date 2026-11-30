@@ -16,6 +16,20 @@ export const getIndividualItem = graphql(`
       servicePillar
       showOnMainSite
       targetClient
+      purchaseMode
+      chargeAmount
+      rateType
+      section
+      sortOrder
+      previewUrl
+      includes
+      isAddOn
+      tiers {
+        name
+        price
+        chargeAmount
+        includes
+      }
     }
   }
   `
@@ -37,6 +51,54 @@ export const listAllServices = graphql(`
       servicePillar
       showOnMainSite
       targetClient
+      purchaseMode
+      chargeAmount
+      rateType
+      section
+      sortOrder
+      previewUrl
+      includes
+      isAddOn
+      tiers {
+        name
+        price
+        chargeAmount
+        includes
+      }
+    }
+  }
+`)
+
+export const listMainSiteServices = graphql(`
+  query listMainSiteServices {
+    listMainSiteServices {
+      category
+      createdAt
+      description
+      isActive
+      id
+      name
+      price
+      updatedAt
+      estimatedDuration
+      pricingModel
+      servicePillar
+      showOnMainSite
+      targetClient
+      purchaseMode
+      chargeAmount
+      rateType
+      section
+      sortOrder
+      previewUrl
+      includes
+      isAddOn
+      tiers {
+        name
+        price
+        chargeAmount
+        includes
+      }
     }
   }
 `)
