@@ -56,6 +56,12 @@ const ServicesNew: React.FC = () => {
   }, [])
 
   useEffect(() => {
+    if (isError && error) {
+      console.error('Error loading services:', error)
+    }
+  }, [isError, error])
+
+  useEffect(() => {
     if (data?.listMainSiteServices) {
       const services = (data.listMainSiteServices as Service[]).filter(s => s && s.id && s.name)
       const grouped: { [key: string]: Service[] } = {}
@@ -238,23 +244,12 @@ const ServicesNew: React.FC = () => {
           </Row>
         )}
 
-        {isError && Object.keys(servicesBySection).length === 0 && (
+        {!isLoading && isError && Object.keys(servicesBySection).length === 0 && (
           <Row className="justify-content-center">
             <Col md={8}>
               <Alert variant="danger">
                 <Alert.Heading>Error Loading Services</Alert.Heading>
                 <p>{error instanceof Error ? error.message : 'Failed to load services. Please try again later.'}</p>
-              </Alert>
-            </Col>
-          </Row>
-        )}
-
-        {isError && Object.keys(servicesBySection).length > 0 && (
-          <Row className="justify-content-center mb-4">
-            <Col md={8}>
-              <Alert variant="warning">
-                <Alert.Heading>Partial Data Available</Alert.Heading>
-                <p>Some services could not be loaded, but displaying available services below.</p>
               </Alert>
             </Col>
           </Row>
