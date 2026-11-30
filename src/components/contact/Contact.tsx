@@ -13,6 +13,35 @@ const Contact: React.FC = () => {
   const addonNamesFromQuery = searchParams.get('addonNames')
   const totalFromQuery = searchParams.get('total')
   
+  const subjectOptions = [
+    'Web Development',
+    'Mobile App Development',
+    'Cloud Solutions',
+    'UI/UX Design',
+    'Consulting',
+    'IT Support',
+    'Other'
+  ]
+  
+  const findMatchingSubject = (serviceName: string | null): string => {
+    if (!serviceName) return ''
+    
+    // Try exact match (case-insensitive)
+    const exactMatch = subjectOptions.find(
+      option => option.toLowerCase() === serviceName.toLowerCase()
+    )
+    if (exactMatch) return exactMatch
+    
+    // Try partial match (case-insensitive)
+    const partialMatch = subjectOptions.find(
+      option => serviceName.toLowerCase().includes(option.toLowerCase()) ||
+                option.toLowerCase().includes(serviceName.toLowerCase())
+    )
+    if (partialMatch) return partialMatch
+    
+    return ''
+  }
+  
   const buildInitialMessage = () => {
     let message = ''
     if (serviceFromQuery) {
@@ -34,7 +63,7 @@ const Contact: React.FC = () => {
     email: '',
     phone: '',
     company: '',
-    subject: serviceFromQuery || '',
+    subject: findMatchingSubject(serviceFromQuery),
     message: buildInitialMessage()
   })
   const [submitted, setSubmitted] = useState(false)
