@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react'
 import { Form, Card } from 'react-bootstrap'
 import { useListMainSiteServicesQuery } from '../../api/operations/ops'
+import { formatMoney } from '../utils/formatMoney'
 
 interface AddonPickerProps {
+  serviceId: string
   packagePrice: number | null
   packageRateType?: string | null
   graphqlClient: any
@@ -20,6 +22,7 @@ type Service = {
 }
 
 const AddonPicker: React.FC<AddonPickerProps> = ({ 
+  serviceId,
   packagePrice, 
   packageRateType,
   graphqlClient, 
@@ -72,7 +75,7 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
     const baseWithPercent = packagePrice * percentMultiplier
     const total = baseWithPercent + additionalCost
     const showFromPrice = isStartingAt || hasStartingAtAddon
-    const displayTotal = showFromPrice ? `from $${total.toFixed(0)}` : `$${total.toFixed(0)}`
+    const displayTotal = showFromPrice ? `from ${formatMoney(total)}` : formatMoney(total)
 
     onSelectionChange(Array.from(selectedAddons), addonNames, total, displayTotal)
   }
@@ -94,22 +97,25 @@ const AddonPicker: React.FC<AddonPickerProps> = ({
       <Card.Body>
         <h6 className="text-white mb-3">Customize with Add-ons</h6>
         <div className="addon-picker-list">
-          {addons.map(addon => (
-            <Form.Check
-              key={addon.id}
-              type="checkbox"
-              id={`addon-${addon.id}`}
-              label={
-                <span className="text-white">
-                  {addon.name}
-                  {addon.price && <span className="text-primary ms-2">{addon.price}</span>}
-                </span>
-              }
-              checked={selectedAddons.has(addon.id)}
-              onChange={() => toggleAddon(addon.id)}
-              className="mb-2 text-white"
-            />
-          ))}
+          {addons.map(addon => {
+            const checkboxId = `addon-${serviceId}-${addon.id}`
+            return (
+              <Form.Check
+                key={addon.id}
+                type="checkbox"
+                id={checkboxId}
+                label={
+                  <span className="text-white">
+                    {addon.name}
+                    {addon.price && <span className="text-primary ms-2">{addon.price}</span>}
+                  </span>
+                }
+                checked={selectedAddons.has(addon.id)}
+                onChange={() => toggleAddon(addon.id)}
+                className="mb-2 text-white"
+              />
+            )
+          })}
         </div>
       </Card.Body>
     </Card>

@@ -7,11 +7,32 @@ import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema, getFAQSchema } from '../../lib/structuredData'
 import './contact.scss'
 
+const SUBJECT_OPTIONS = [
+  'Web Development',
+  'Mobile App Development',
+  'Cloud Solutions',
+  'UI/UX Design',
+  'Consulting',
+  'Maintenance & Support',
+  'General Inquiry'
+] as const
+
 const Contact: React.FC = () => {
   const [searchParams] = useSearchParams()
   const serviceFromQuery = searchParams.get('service')
   const addonNamesFromQuery = searchParams.get('addonNames')
   const totalFromQuery = searchParams.get('total')
+  
+  const findMatchingSubject = (serviceName: string | null): string => {
+    if (!serviceName) return ''
+    
+    // Exact match only (case-insensitive)
+    const exactMatch = SUBJECT_OPTIONS.find(
+      option => option.toLowerCase() === serviceName.toLowerCase()
+    )
+    
+    return exactMatch || ''
+  }
   
   const buildInitialMessage = () => {
     let message = ''
@@ -34,7 +55,7 @@ const Contact: React.FC = () => {
     email: '',
     phone: '',
     company: '',
-    subject: serviceFromQuery || '',
+    subject: findMatchingSubject(serviceFromQuery),
     message: buildInitialMessage()
   })
   const [submitted, setSubmitted] = useState(false)
@@ -272,13 +293,9 @@ const Contact: React.FC = () => {
                           required
                         >
                           <option value="">Select a subject</option>
-                          <option value="Web Development">Web Development</option>
-                          <option value="Mobile App Development">Mobile App Development</option>
-                          <option value="Cloud Solutions">Cloud Solutions</option>
-                          <option value="UI/UX Design">UI/UX Design</option>
-                          <option value="Consulting">Consulting</option>
-                          <option value="Maintenance & Support">Maintenance & Support</option>
-                          <option value="General Inquiry">General Inquiry</option>
+                          {SUBJECT_OPTIONS.map(option => (
+                            <option key={option} value={option}>{option}</option>
+                          ))}
                         </Form.Select>
                       </Form.Group>
                     </Col>

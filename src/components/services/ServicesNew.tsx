@@ -150,6 +150,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
         
         {isPackageOrConsult && graphqlClient && (
           <AddonPicker
+            serviceId={service.id}
             packagePrice={basePrice}
             packageRateType={service.rateType}
             graphqlClient={graphqlClient}
