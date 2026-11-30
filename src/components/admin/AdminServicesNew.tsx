@@ -92,19 +92,17 @@ export default function AdminServices() {
     onError: (err) => setError(err instanceof Error ? err.message : String(err)),
   })
 
-  const deleteMut = useMutation({
-    mutationFn: adminApi.deleteService,
-    onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: ['listAllServices'] })
-      setShowDeleteConfirm(null)
-    },
-    onError: (err) => setError(err instanceof Error ? err.message : String(err)),
-  })
-
   const hideService = (service: Service) => {
     updateMut.mutate({
       id: service.id,
       input: { showOnMainSite: false }
+    })
+  }
+
+  const unhideService = (service: Service) => {
+    updateMut.mutate({
+      id: service.id,
+      input: { showOnMainSite: true }
     })
   }
 
@@ -236,7 +234,7 @@ export default function AdminServices() {
                             >
                               Edit
                             </Button>
-                            {s.showOnMainSite && (
+                            {s.showOnMainSite ? (
                               <Button
                                 variant="outline-warning"
                                 size="sm"
@@ -244,6 +242,15 @@ export default function AdminServices() {
                                 onClick={() => hideService(s as Service)}
                               >
                                 Hide
+                              </Button>
+                            ) : (
+                              <Button
+                                variant="outline-success"
+                                size="sm"
+                                className="me-1"
+                                onClick={() => unhideService(s as Service)}
+                              >
+                                Unhide
                               </Button>
                             )}
                             {notionStatus?.connected && (
@@ -308,29 +315,6 @@ export default function AdminServices() {
             onCancel={() => setShowModal(false)}
           />
         </Modal.Body>
-      </Modal>
-
-      <Modal show={!!showDeleteConfirm} onHide={() => setShowDeleteConfirm(null)} className="admin-modal">
-        <Modal.Header closeButton>
-          <Modal.Title>Confirm Delete</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <Alert variant="danger" className="mb-3">
-            <strong>Warning:</strong> This will permanently delete the service from DynamoDB. This action cannot be undone.
-          </Alert>
-          <p className="text-white">Are you sure you want to delete this service?</p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary" onClick={() => setShowDeleteConfirm(null)}>
-            Cancel
-          </Button>
-          <Button
-            variant="danger"
-            onClick={() => showDeleteConfirm && deleteMut.mutate(showDeleteConfirm)}
-          >
-            Delete Permanently
-          </Button>
-        </Modal.Footer>
       </Modal>
     </>
   )
