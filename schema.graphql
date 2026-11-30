@@ -27,7 +27,7 @@ type Service {
   previewUrl: String
   includes: [String!]
   isAddOn: Boolean
-  tiers: [ServiceTier!]
+  tiers: AWSJSON
 }
 
 type LineItem {
