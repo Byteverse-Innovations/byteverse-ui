@@ -6,6 +6,7 @@ import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-re
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import AddonPicker from './AddonPicker'
+import PackageThumbnail, { slugFromPreviewUrl } from './previews/PackageThumbnail'
 import './services.scss'
 
 type ServiceTier = {
@@ -78,6 +79,8 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
   }
   
   const tiers = parseTiers(service.tiers)
+  const previewSlug = slugFromPreviewUrl(service.previewUrl)
+
   if (tiers.length > 0) {
     return (
       <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
@@ -87,6 +90,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
           </div>
         </Card.Header>
         <Card.Body className="d-flex flex-column">
+          {previewSlug && (
+            <div className="mb-3">
+              <PackageThumbnail slug={previewSlug} />
+            </div>
+          )}
           <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
           <div className="mb-3">
             {tiers.map((tier, idx) => (
@@ -106,7 +114,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
           <div className="mt-auto">
             {service.previewUrl && (
               <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
-                See What You Get
+                Live Visual Preview
               </Link>
             )}
             <Link 
@@ -137,6 +145,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
         </div>
       </Card.Header>
       <Card.Body className="d-flex flex-column">
+        {previewSlug && (
+          <div className="mb-3">
+            <PackageThumbnail slug={previewSlug} />
+          </div>
+        )}
         <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
 
         {service.includes && service.includes.length > 0 && (
@@ -172,7 +185,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
           )}
           {service.previewUrl && (
             <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
-              See What You Get
+              Live Visual Preview
             </Link>
           )}
           <Link 
