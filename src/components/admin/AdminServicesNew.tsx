@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { Table, Button, Card, Modal, Form, Alert, Badge, Tabs, Tab } from 'react-bootstrap'
+import { Link } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import graphqlClient from '../../api/clients/graphql-client.mjs'
 import { useListAllServicesQuery } from '../../api/operations/ops'
@@ -289,9 +290,12 @@ export default function AdminServices() {
           <Card className="admin-card">
             <Card.Body>
               <h2 className="admin-card-heading mb-3">Payments</h2>
-              <Alert variant="info">
-                <strong>Coming Soon</strong> — Square payment processing for Buy Now packages will be configured here.
-              </Alert>
+              <p className="text-white-50 mb-3">
+                Square Checkout for Buy Now packages is managed on the dedicated Payments page.
+              </p>
+              <Link to="/admin/payments" className="btn btn-primary">
+                Open Square settings
+              </Link>
             </Card.Body>
           </Card>
         </Tab>

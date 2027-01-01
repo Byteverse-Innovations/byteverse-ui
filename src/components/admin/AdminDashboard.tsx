@@ -8,6 +8,7 @@ import {
   FileText,
   Inbox,
   Briefcase,
+  CreditCard,
   ClipboardCheck,
   ArrowUpRight,
 } from 'lucide-react'
@@ -50,6 +51,12 @@ const TILES: DashTile[] = [
     title: 'Services',
     description: 'Manage what you show on the marketing site.',
     icon: Briefcase,
+  },
+  {
+    to: '/admin/payments',
+    title: 'Payments',
+    description: 'Configure Square Checkout for Buy Now packages.',
+    icon: CreditCard,
   },
   {
     to: '/admin/audits',
