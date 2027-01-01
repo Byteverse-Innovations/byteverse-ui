@@ -18,6 +18,7 @@ import AdminClients from './components/admin/AdminClients'
 import AdminQuotes from './components/admin/AdminQuotes'
 import AdminContacts from './components/admin/AdminContacts'
 import AdminServicesNew from './components/admin/AdminServicesNew'
+import AdminPayments from './components/admin/AdminPayments'
 import AdminAudits from './components/admin/AdminAudits'
 import AdminAuditTemplateEditor from './components/admin/AdminAuditTemplateEditor'
 import AdminAuditRun from './components/admin/AdminAuditRun'
@@ -88,6 +89,7 @@ const App = () => {
               <Route path="quotes" element={<AdminQuotes />} />
               <Route path="contacts" element={<AdminContacts />} />
               <Route path="services" element={<AdminServicesNew />} />
+              <Route path="payments" element={<AdminPayments />} />
               <Route path="audits" element={<AdminAudits />} />
               <Route path="audits/templates/:id" element={<AdminAuditTemplateEditor />} />
               <Route path="audits/:id" element={<AdminAuditRun />} />
