@@ -1,4 +1,5 @@
-import { BrowserRouter as Router, Routes, Route, Navigate } from 'react-router-dom'
+import { useEffect } from 'react'
+import { BrowserRouter as Router, Routes, Route, Navigate, useLocation } from 'react-router-dom'
 import 'bootstrap/dist/css/bootstrap.min.css'
 import './App.scss'
 import Navigation from './components/common/navigation/navigation'
@@ -34,9 +35,20 @@ import {
   OnsitePreview
 } from './components/services/previews'
 
+const ScrollToTop = () => {
+  const { pathname } = useLocation()
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [pathname])
+
+  return null
+}
+
 const App = () => {
   return (
     <Router>
+      <ScrollToTop />
       <SEO />
       <div className="App p-2 p-md-3 p-lg-3 w-100">
         <header className="px-3 px-md-4 px-lg-5 pt-2 pt-md-3">
