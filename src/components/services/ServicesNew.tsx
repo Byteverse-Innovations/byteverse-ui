@@ -367,7 +367,7 @@ const ServicesNew: React.FC = () => {
               <Alert variant="warning">
                 <Alert.Heading>Live pricing temporarily unavailable</Alert.Heading>
                 <p className="mb-0">
-                  {error instanceof Error ? error.message : 'Failed to load services from the catalog.'}
+                  {(error instanceof Error ? error.message : 'Failed to load services from the catalog.').replace(/\.*$/, '')}.
                   {' '}You can still explore interactive visual previews for every package below.
                 </p>
               </Alert>
