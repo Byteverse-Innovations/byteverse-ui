@@ -7,7 +7,10 @@ import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import AddonPicker from './AddonPicker'
 import PackageThumbnail, { slugFromPreviewUrl } from './previews/PackageThumbnail'
-import { PACKAGE_CATALOG } from './previews/packageCatalog'
+import {
+  VISUAL_BUILD_PACKAGE_CATALOG,
+  isVisualBuildPreviewSlug,
+} from './previews/packageCatalog'
 import CheckoutModal, { type CheckoutSelection } from './CheckoutModal'
 import { formatMoney } from '../utils/formatMoney'
 import './services.scss'
@@ -102,6 +105,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   
   const tiers = parseTiers(service.tiers)
   const previewSlug = slugFromPreviewUrl(service.previewUrl)
+  const showVisualPreview = isVisualBuildPreviewSlug(previewSlug)
 
   if (tiers.length > 0) {
     return (
@@ -112,7 +116,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
           </div>
         </Card.Header>
         <Card.Body className="d-flex flex-column">
-          {previewSlug && (
+          {showVisualPreview && previewSlug && (
             <div className="mb-3">
               <PackageThumbnail slug={previewSlug} />
             </div>
@@ -134,7 +138,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
             ))}
           </div>
           <div className="mt-auto">
-            {service.previewUrl && (
+            {showVisualPreview && service.previewUrl && (
               <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
                 Live Visual Preview
               </Link>
@@ -167,7 +171,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
         </div>
       </Card.Header>
       <Card.Body className="d-flex flex-column">
-        {previewSlug && (
+        {showVisualPreview && previewSlug && (
           <div className="mb-3">
             <PackageThumbnail slug={previewSlug} />
           </div>
@@ -205,7 +209,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
               <h5 className="service-price mb-0">{service.price}</h5>
             </div>
           )}
-          {service.previewUrl && (
+          {showVisualPreview && service.previewUrl && (
             <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
               Live Visual Preview
             </Link>
@@ -538,7 +542,7 @@ const ServicesNew: React.FC = () => {
                   </p>
                 </div>
                 <Row className="g-4 mb-4">
-                  {PACKAGE_CATALOG.map((pkg) => (
+                  {VISUAL_BUILD_PACKAGE_CATALOG.map((pkg) => (
                     <Col lg={4} md={6} sm={12} key={pkg.slug} className="d-flex">
                       <Card className="h-100 w-100 service-card service-card--catalog shadow-sm">
                         <Card.Header>
