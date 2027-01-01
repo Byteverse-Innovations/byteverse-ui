@@ -2,12 +2,15 @@ import React, { useEffect, useState } from 'react'
 import { Container, Row, Col, Card, Badge, Spinner, Alert } from 'react-bootstrap'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useListMainSiteServicesQuery } from '../../api/operations/ops'
-import { DollarSign, Package, Zap, Shield, Wrench, Plus, CheckCircle2 } from 'lucide-react'
+import { DollarSign, Package, Zap, Shield, Wrench, Plus, CheckCircle2, ChevronDown } from 'lucide-react'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import AddonPicker from './AddonPicker'
 import PackageThumbnail, { slugFromPreviewUrl } from './previews/PackageThumbnail'
-import { PACKAGE_CATALOG } from './previews/packageCatalog'
+import {
+  VISUAL_BUILD_PACKAGE_CATALOG,
+  isVisualBuildPreviewSlug,
+} from './previews/packageCatalog'
 import CheckoutModal, { type CheckoutSelection } from './CheckoutModal'
 import { formatMoney } from '../utils/formatMoney'
 import './services.scss'
@@ -102,17 +105,18 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   
   const tiers = parseTiers(service.tiers)
   const previewSlug = slugFromPreviewUrl(service.previewUrl)
+  const showVisualPreview = isVisualBuildPreviewSlug(previewSlug)
 
   if (tiers.length > 0) {
     return (
-      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+      <Card className="h-100 w-100 service-card service-card--catalog shadow-sm">
         <Card.Header>
           <div className="d-flex justify-content-between align-items-start">
-            <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+            <Card.Title className="mb-0">{service.name}</Card.Title>
           </div>
         </Card.Header>
         <Card.Body className="d-flex flex-column">
-          {previewSlug && (
+          {showVisualPreview && previewSlug && (
             <div className="mb-3">
               <PackageThumbnail slug={previewSlug} />
             </div>
@@ -121,11 +125,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
           <div className="mb-3">
             {tiers.map((tier, idx) => (
               tier && (
-                <div key={idx} className="mb-3 p-3 bg-dark-subtle rounded">
-                  <h6 className="text-white mb-2">{tier.name}</h6>
+                <div key={idx} className="service-tier">
+                  <h6 className="mb-2">{tier.name}</h6>
                   {tier.price && <div className="text-primary mb-2 fs-5 fw-bold">{tier.price}</div>}
                   {tier.includes && tier.includes.length > 0 && (
-                    <ul className="small mb-0 text-white-50">
+                    <ul className="small mb-0">
                       {tier.includes.map((item, i) => item && <li key={i}>{item}</li>)}
                     </ul>
                   )}
@@ -134,7 +138,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
             ))}
           </div>
           <div className="mt-auto">
-            {service.previewUrl && (
+            {showVisualPreview && service.previewUrl && (
               <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
                 Live Visual Preview
               </Link>
@@ -152,12 +156,12 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   }
 
   return (
-    <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+    <Card className="h-100 w-100 service-card service-card--catalog shadow-sm">
       <Card.Header>
         <div className="d-flex justify-content-between align-items-start">
-          <Card.Title className="mb-0 text-white">{service.name}</Card.Title>
+          <Card.Title className="mb-0">{service.name}</Card.Title>
           {service.rateType && service.rateType !== 'FLAT' && service.rateType !== 'STARTING_AT' && (
-            <Badge bg="secondary" className="opacity-75 ms-2">
+            <Badge bg="primary" className="ms-2">
               {service.rateType === 'HOURLY' && 'Hourly'}
               {service.rateType === 'MONTHLY' && 'Monthly'}
               {service.rateType === 'PERCENT' && (service.price || '+%')}
@@ -167,7 +171,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
         </div>
       </Card.Header>
       <Card.Body className="d-flex flex-column">
-        {previewSlug && (
+        {showVisualPreview && previewSlug && (
           <div className="mb-3">
             <PackageThumbnail slug={previewSlug} />
           </div>
@@ -175,9 +179,9 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
         <Card.Text className="mb-3 gray-2">{service.description}</Card.Text>
 
         {service.includes && service.includes.length > 0 && (
-          <div className="mb-3">
-            <h6 className="text-white mb-2">What's Included:</h6>
-            <ul className="small text-white-50">
+          <div className="mb-3 service-includes">
+            <h6 className="mb-2">What's Included:</h6>
+            <ul className="small">
               {service.includes.map((item, idx) => item && <li key={idx}>{item}</li>)}
             </ul>
           </div>
@@ -202,10 +206,10 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
           {service.price && !displayTotal && (
             <div className="d-flex align-items-center mb-3">
               <DollarSign size={20} className="text-primary me-2" />
-              <h5 className="text-white mb-0">{service.price}</h5>
+              <h5 className="service-price mb-0">{service.price}</h5>
             </div>
           )}
-          {service.previewUrl && (
+          {showVisualPreview && service.previewUrl && (
             <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
               Live Visual Preview
             </Link>
@@ -238,6 +242,7 @@ const ServicesNew: React.FC = () => {
   const [servicesBySection, setServicesBySection] = useState<{ [key: string]: Service[] }>({})
   const [checkoutSelection, setCheckoutSelection] = useState<CheckoutSelection | null>(null)
   const [showCheckoutSuccess, setShowCheckoutSuccess] = useState(false)
+  const [addonsSectionOpen, setAddonsSectionOpen] = useState(false)
   const { data, isLoading, isError, error } = useListMainSiteServicesQuery(graphqlClient)
 
   useEffect(() => {
@@ -370,11 +375,11 @@ const ServicesNew: React.FC = () => {
         canonical="https://byteverseinnov.com/services"
         jsonLd={jsonLd}
       />
-      <Container fluid className="py-0 site-page">
+      <Container fluid className="py-0 site-page services-page">
       <Row className="mb-0">
         <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
           <div className="d-flex flex-column text-center page-hero">
-            <h1 className="page-hero__title text-white">Our Services</h1>
+            <h1 className="page-hero__title">Our Services</h1>
             <p className="page-hero__lead mb-0 gray-2">
               Comprehensive technology solutions tailored to your business needs.
               From concept to deployment, we're here to bring your ideas to life.
@@ -413,10 +418,10 @@ const ServicesNew: React.FC = () => {
         {isLoading && (
           <Row className="justify-content-center">
             <Col className="text-center">
-              <Spinner animation="border" role="status" variant="light">
+              <Spinner animation="border" role="status" variant="primary">
                 <span className="visually-hidden">Loading...</span>
               </Spinner>
-              <p className="mt-3 text-white">Loading services...</p>
+              <p className="mt-3 gray-2">Loading services...</p>
             </Col>
           </Row>
         )}
@@ -441,31 +446,80 @@ const ServicesNew: React.FC = () => {
               const services = servicesBySection[sectionKey]
               if (!services || services.length === 0) return null
 
-              return (
-                <div key={sectionKey} className="mb-5">
-                  <div className="page-section-intro text-center mx-auto mb-4">
-                    <div className="d-flex align-items-center justify-content-center mb-2">
-                      <span className="text-primary me-2">{getSectionIcon(sectionKey)}</span>
-                      <h2 className="page-section-heading text-white mb-0">
-                        {getSectionTitle(sectionKey)}
-                      </h2>
-                    </div>
-                    <p className="page-section-lead gray-2 mb-0">
-                      {getSectionDescription(sectionKey)}
-                    </p>
-                  </div>
+              const isAddonsSection = sectionKey === 'ADDONS'
+              const panelId = `services-section-${sectionKey.toLowerCase()}`
 
-                  <Row className="g-4 mb-4">
-                    {services.map(service => (
-                      <Col lg={4} md={6} sm={12} key={service.id} className="d-flex">
-                        <ServiceCard
-                          service={service}
-                          graphqlClient={graphqlClient}
-                          onBuyNow={setCheckoutSelection}
+              return (
+                <div
+                  key={sectionKey}
+                  className={`mb-5${isAddonsSection ? ` services-section-accordion${addonsSectionOpen ? ' is-open' : ''}` : ''}`}
+                >
+                  {isAddonsSection ? (
+                    <div className="page-section-intro text-center mx-auto mb-4">
+                      <button
+                        type="button"
+                        className="services-section-accordion__trigger"
+                        aria-expanded={addonsSectionOpen}
+                        aria-controls={panelId}
+                        onClick={() => setAddonsSectionOpen((open) => !open)}
+                      >
+                        <span className="services-section-accordion__heading">
+                          <span className="text-primary services-section-accordion__icon">
+                            {getSectionIcon(sectionKey)}
+                          </span>
+                          <h2 className="page-section-heading mb-0">
+                            {getSectionTitle(sectionKey)}
+                          </h2>
+                          <Badge bg="primary" pill className="services-section-accordion__badge">
+                            {services.length} {services.length === 1 ? 'item' : 'items'}
+                          </Badge>
+                        </span>
+                        <ChevronDown
+                          size={22}
+                          className="services-section-accordion__chevron"
+                          aria-hidden="true"
                         />
-                      </Col>
-                    ))}
-                  </Row>
+                      </button>
+                      <p className="page-section-lead gray-2 mb-0 mt-2">
+                        {getSectionDescription(sectionKey)}
+                      </p>
+                    </div>
+                  ) : (
+                    <div className="page-section-intro text-center mx-auto mb-4">
+                      <div className="d-flex align-items-center justify-content-center mb-2">
+                        <span className="text-primary me-2">{getSectionIcon(sectionKey)}</span>
+                        <h2 className="page-section-heading mb-0">
+                          {getSectionTitle(sectionKey)}
+                        </h2>
+                      </div>
+                      <p className="page-section-lead gray-2 mb-0">
+                        {getSectionDescription(sectionKey)}
+                      </p>
+                    </div>
+                  )}
+
+                  <div
+                    id={isAddonsSection ? panelId : undefined}
+                    className={isAddonsSection ? 'services-section-accordion__panel' : undefined}
+                    role={isAddonsSection ? 'region' : undefined}
+                    aria-label={isAddonsSection ? 'Full add-ons catalog' : undefined}
+                    aria-hidden={isAddonsSection ? !addonsSectionOpen : undefined}
+                    inert={isAddonsSection && !addonsSectionOpen ? true : undefined}
+                  >
+                    <div className={isAddonsSection ? 'services-section-accordion__panel-inner' : undefined}>
+                      <Row className="g-4 mb-4 align-items-start">
+                        {services.map(service => (
+                          <Col lg={4} md={6} sm={12} key={service.id} className="d-flex">
+                            <ServiceCard
+                              service={service}
+                              graphqlClient={graphqlClient}
+                              onBuyNow={setCheckoutSelection}
+                            />
+                          </Col>
+                        ))}
+                      </Row>
+                    </div>
+                  </div>
 
                   <div className="section-break section-break--flip" aria-hidden="true">
                     <span className="section-break__diamond" />
@@ -479,7 +533,7 @@ const ServicesNew: React.FC = () => {
                 <div className="page-section-intro text-center mx-auto mb-4">
                   <div className="d-flex align-items-center justify-content-center mb-2">
                     <span className="text-primary me-2"><Package size={24} /></span>
-                    <h2 className="page-section-heading text-white mb-0">
+                    <h2 className="page-section-heading mb-0">
                       Visual Package Previews
                     </h2>
                   </div>
@@ -488,11 +542,11 @@ const ServicesNew: React.FC = () => {
                   </p>
                 </div>
                 <Row className="g-4 mb-4">
-                  {PACKAGE_CATALOG.map((pkg) => (
+                  {VISUAL_BUILD_PACKAGE_CATALOG.map((pkg) => (
                     <Col lg={4} md={6} sm={12} key={pkg.slug} className="d-flex">
-                      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+                      <Card className="h-100 w-100 service-card service-card--catalog shadow-sm">
                         <Card.Header>
-                          <Card.Title className="mb-0 text-white">{pkg.name}</Card.Title>
+                          <Card.Title className="mb-0">{pkg.name}</Card.Title>
                         </Card.Header>
                         <Card.Body className="d-flex flex-column">
                           <div className="mb-3">
@@ -520,7 +574,7 @@ const ServicesNew: React.FC = () => {
 
             <Row className="mb-0 section-fade-in page-cta-row">
               <Col lg={8} className="mx-auto text-center">
-                <h2 className="page-section-heading text-white">Need Something Custom?</h2>
+                <h2 className="page-section-heading">Need Something Custom?</h2>
                 <p className="page-section-lead gray-2 mb-3">
                   Every project is unique. Let's discuss your specific requirements and create a tailored solution.
                 </p>

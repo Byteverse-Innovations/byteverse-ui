@@ -7,6 +7,22 @@ export type PackageCatalogEntry = {
   previewUrl: string
 }
 
+/** Website/app/storefront builds that show PackageThumbnail + Live Visual Preview on /services. */
+export const VISUAL_BUILD_PREVIEW_SLUGS = [
+  'starter',
+  'launch',
+  'growth',
+  'scale',
+  'commerce',
+] as const
+
+export type VisualBuildPreviewSlug = (typeof VISUAL_BUILD_PREVIEW_SLUGS)[number]
+
+export const isVisualBuildPreviewSlug = (
+  slug?: string | null
+): slug is VisualBuildPreviewSlug =>
+  !!slug && (VISUAL_BUILD_PREVIEW_SLUGS as readonly string[]).includes(slug)
+
 /** Stable visual catalog used for thumbnails + offline fallbacks on /services. */
 export const PACKAGE_CATALOG: PackageCatalogEntry[] = [
   {
@@ -64,3 +80,8 @@ export const PACKAGE_CATALOG: PackageCatalogEntry[] = [
     previewUrl: '/preview/onsite'
   }
 ]
+
+/** Offline /services fallback cards for website/app/storefront builds only. */
+export const VISUAL_BUILD_PACKAGE_CATALOG = PACKAGE_CATALOG.filter((pkg) =>
+  isVisualBuildPreviewSlug(pkg.slug)
+)
