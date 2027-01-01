@@ -1,10 +1,109 @@
 import React from 'react'
-import { Container, Row, Col, Card } from 'react-bootstrap'
-import { Code2, Settings, Cloud, Lock, Check } from 'lucide-react'
+import { Container, Row, Col } from 'react-bootstrap'
+import {
+  Package,
+  Rocket,
+  TrendingUp,
+  Cloud,
+  ShoppingCart,
+  HeartPulse,
+  ShieldCheck,
+  Wrench,
+  ExternalLink,
+  ArrowRight,
+  Check
+} from 'lucide-react'
 import './home.scss'
 import { Link } from 'react-router-dom'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
+
+const packages = [
+  {
+    name: 'Starter',
+    blurb: 'Essential 6-page site to establish your online presence.',
+    preview: '/preview/starter',
+    Icon: Package
+  },
+  {
+    name: 'Launch',
+    blurb: 'Custom design, up to 10 pages, blog, and SEO.',
+    preview: '/preview/launch',
+    Icon: Rocket
+  },
+  {
+    name: 'Growth',
+    blurb: 'CRM, automation, and workflows that scale with you.',
+    preview: '/preview/growth',
+    Icon: TrendingUp
+  },
+  {
+    name: 'Scale',
+    blurb: 'Cloud infrastructure, DevOps, and security hardening.',
+    preview: '/preview/scale',
+    Icon: Cloud
+  },
+  {
+    name: 'Commerce',
+    blurb: 'E-commerce and custom builds built around your brand.',
+    preview: '/preview/commerce',
+    Icon: ShoppingCart
+  }
+] as const
+
+const entryOffers = [
+  {
+    name: 'Byteverse Care',
+    price: 'From $150/mo',
+    blurb: 'Hosting, updates, backups, and support that keeps you running.',
+    preview: '/preview/care',
+    Icon: HeartPulse,
+    highlight: true
+  },
+  {
+    name: 'Audits & Consults',
+    price: 'Low-friction start',
+    blurb: 'Security and tech audits with a clear remediation roadmap.',
+    preview: '/preview/audit',
+    Icon: ShieldCheck,
+    highlight: false
+  },
+  {
+    name: 'On-Site IT / Tech',
+    price: 'Book a visit',
+    blurb: 'Networks, POS, repairs, and hands-on support at your location.',
+    preview: '/preview/onsite',
+    Icon: Wrench,
+    highlight: false
+  }
+] as const
+
+const renderPackageCard = (
+  item: (typeof packages)[number],
+  staggerIndex: number
+) => {
+  const { name, blurb, preview, Icon } = item
+  return (
+    <Col lg={4} md={6} sm={12} key={name} className={`card-stagger card-stagger--${staggerIndex}`}>
+      <article className="home-offer h-100 service-card">
+        <div className="home-offer__icon card-icon" aria-hidden="true">
+          <Icon size={28} strokeWidth={1.5} />
+        </div>
+        <h3 className="home-offer__title text-white">{name}</h3>
+        <p className="home-offer__blurb gray-2 mb-3">{blurb}</p>
+        <div className="home-offer__actions mt-auto d-flex flex-column flex-sm-row gap-2">
+          <Link to={preview} className="btn btn-outline-light btn-sm">
+            Live preview
+            <ExternalLink size={14} className="ms-1" aria-hidden="true" />
+          </Link>
+          <Link to="/services" className="btn btn-primary btn-sm">
+            See in catalog
+          </Link>
+        </div>
+      </article>
+    </Col>
+  )
+}
 
 const Home: React.FC = () => {
   const jsonLd = [
@@ -18,183 +117,204 @@ const Home: React.FC = () => {
     <>
       <SEO
         title="Byteverse Innovations - South Florida Technology Solutions"
-        description="Professional web development, cloud infrastructure, IT support, and technology consulting services in Hollywood, FL and throughout South Florida. Transform your business with reliable technology solutions."
-        keywords="web development South Florida, cloud solutions Hollywood FL, IT support Florida, technology consulting, Byteverse Innovations"
+        description="Explore Byteverse packages, Byteverse Care from $150/mo, audits, and on-site IT. Preview live templates and buy through our services catalog in South Florida."
+        keywords="web development South Florida, Byteverse Care, website packages, IT support Florida, technology consulting, live website previews, Hollywood FL"
         canonical="https://byteverseinnov.com/"
         jsonLd={jsonLd}
       />
       <Container fluid className="py-0 site-page home-page">
-      {/* Hero */}
-      <Row className="mb-0">
-        <Col className="d-flex flex-row align-items-center justify-content-center page-hero-wrap px-3 px-md-4 px-lg-5">
-          <div className="d-flex flex-column page-hero page-hero--start">
-            <h1 className="page-hero__title text-white hero-text">Your Small Business IT Heroes</h1>
-            <p className="page-hero__lead gray-2 hero-subtitle mb-4">
-              We turn your wildest tech dreams into reality. No jargon, no BS—just awesome solutions that actually work.
-            </p>
-            <div className="hero-button">
-              <Link className="btn btn-primary btn-lg" to="/about">
-                See What We've Built
-              </Link>
-            </div>
-          </div>
-        </Col>
-      </Row>
-
-      <div className="section-break" aria-hidden="true">
-        <span className="section-break__diamond" />
-      </div>
-
-      <div className="page-main px-3 px-md-4 px-lg-5">
-        {/* Features Section */}
-        <Row className="mb-4 section-fade-in">
-          <Col lg={12}>
-            <p className="page-section-kicker mb-0">Capabilities</p>
-            <h2 className="page-section-heading text-start text-white mb-4">What We&apos;re Awesome At</h2>
-          </Col>
-          <Col lg={3} className="mb-4 card-stagger">
-            <Card className="h-100 text-white service-card">
-              <Card.Body className="text-center">
-                <div className="mb-3 card-icon">
-                  <Code2 size={48} strokeWidth={1.5} />
+        {/* Hero */}
+        <div className="px-3 px-md-4 px-lg-5">
+          <Row className="mb-0">
+            <Col className="d-flex flex-row align-items-center justify-content-start page-hero-wrap">
+              <div className="d-flex flex-column page-hero page-hero--start home-hero">
+                <p className="page-section-kicker home-kicker mb-2 hero-kicker">Byteverse Innovations</p>
+                <h1 className="page-hero__title text-white hero-text">
+                  Packages &amp; plans that turn visitors into working systems
+                </h1>
+                <p className="page-hero__lead gray-2 hero-subtitle mb-4">
+                  Clear website packages, Byteverse Care from $150/mo, audits, and on-site IT—
+                  with live previews so you know exactly what you&apos;re buying.
+                </p>
+                <div className="hero-button d-flex flex-column flex-sm-row gap-3 align-items-stretch align-items-sm-center">
+                  <Link className="btn btn-primary btn-lg" to="/services">
+                    View Packages &amp; Plans
+                    <ArrowRight size={18} className="ms-2" aria-hidden="true" />
+                  </Link>
+                  <Link className="btn btn-outline-light btn-lg cta-btn-secondary" to="/preview/care">
+                    Start with Care · $150/mo
+                  </Link>
                 </div>
-                <Card.Title>Custom Development</Card.Title>
-                <Card.Text className="gray-2">
-                  Got an idea? We'll build it. From web apps to mobile apps, we code solutions that make your life easier and your business better.
-                </Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col lg={3} className="mb-4 card-stagger">
-            <Card className="h-100 text-white service-card">
-              <Card.Body className="text-center">
-                <div className="mb-3 card-icon">
-                  <Settings size={48} strokeWidth={1.5} />
-                </div>
-                <Card.Title>IT Infrastructure</Card.Title>
-                <Card.Text className="gray-2">
-                  Networks, computers, printers—you name it. We'll set it up, fix it when it breaks, and keep everything running smoothly so you can focus on your business.
-                </Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col lg={3} className="mb-4 card-stagger">
-            <Card className="h-100 text-white service-card">
-              <Card.Body className="text-center">
-                <div className="mb-3 card-icon">
-                  <Cloud size={48} strokeWidth={1.5} />
-                </div>
-                <Card.Title>Cloud Solutions</Card.Title>
-                <Card.Text className="gray-2">
-                  Move to the cloud and never look back. We'll get you set up on AWS, Azure, or wherever works best. Scale up, scale down—we've got you covered.
-                </Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-          <Col lg={3} className="mb-4 card-stagger">
-            <Card className="h-100 text-white service-card">
-              <Card.Body className="text-center">
-                <div className="mb-3 card-icon">
-                  <Lock size={48} strokeWidth={1.5} />
-                </div>
-                <Card.Title>Cybersecurity</Card.Title>
-                <Card.Text className="gray-2">
-                  Keep the bad guys out. We'll lock down your systems, train your team, and make sure your data stays safe. Sleep better at night knowing you're protected.
-                </Card.Text>
-              </Card.Body>
-            </Card>
-          </Col>
-        </Row>
-
-        <div className="section-break section-break--flip" aria-hidden="true">
-          <span className="section-break__diamond" />
+                <p className="home-hero__quick gray-2 mt-3 mb-0">
+                  Prefer a quick win?{' '}
+                  <Link to="/preview/audit" className="home-inline-link">
+                    Preview an audit
+                  </Link>
+                  {' '}or{' '}
+                  <Link to="/services" className="home-inline-link">
+                    browse the full catalog
+                  </Link>
+                  .
+                </p>
+              </div>
+            </Col>
+          </Row>
         </div>
-
-        {/* About Preview Section */}
-        <Row className="mb-4 section-fade-in">
-          <Col lg={6} className="mx-auto text-start text-white">
-            <h2 className="page-section-heading mb-3 text-white">We Get It. Tech Can Be Overwhelming.</h2>
-            <p className="page-section-lead page-section-lead--start gray-2 mb-0">
-              That's why we're here. We've been doing this for years, and we've seen it all. Whether you need a simple website,
-              a complex app, or someone to fix your printer at 3am (okay, maybe not 3am, but close), we've got your back.
-              No tech-speak, no runaround—just real solutions that work.
-            </p>
-          </Col>
-          <Col lg={6} className="d-none d-lg-block text-white why-byteverse">
-            <h2 className="mb-3 text-uppercase">Why Byteverse?</h2>
-            <ul className="why-byteverse-list mb-0">
-              <li><Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" /> We speak human, not robot</li>
-              <li><Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" /> Fast, friendly, and actually helpful</li>
-              <li><Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" /> We've helped tons of businesses succeed</li>
-              <li><Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" /> We care about your success as much as you do</li>
-            </ul>
-          </Col>
-        </Row>
 
         <div className="section-break" aria-hidden="true">
           <span className="section-break__diamond" />
         </div>
 
-        {/* How We Work Section */}
-        <Row className="mb-4 section-fade-in">
-          <Col lg={12} className="text-center mb-3">
-            <p className="page-section-kicker mb-0">Process</p>
-            <h2 className="page-section-heading text-white mb-2">How We Work</h2>
-            <p className="page-section-lead gray-2 mb-4">Simple process, awesome results</p>
-          </Col>
-          <Col md={3} className="mb-4 mb-md-0 how-we-work-item">
-            <div className="step-number">1</div>
-            <h5 className="text-white mb-3">Tell Us What You Need</h5>
-            <p className="gray-2">
-              Share your idea, problem, or dream. We'll listen and ask the right questions to understand what you're really after.
-            </p>
-          </Col>
-          <Col md={3} className="mb-4 mb-md-0 how-we-work-item">
-            <div className="step-number">2</div>
-            <h5 className="text-white mb-3">We Plan It Out</h5>
-            <p className="gray-2">
-              We'll create a roadmap that makes sense. No surprises, no hidden costs—just a clear plan to get you where you want to go.
-            </p>
-          </Col>
-          <Col md={3} className="mb-4 mb-md-0 how-we-work-item">
-            <div className="step-number">3</div>
-            <h5 className="text-white mb-3">We Build It</h5>
-            <p className="gray-2">
-              Time to make it happen. We'll keep you in the loop every step of the way, so you always know what's going on.
-            </p>
-          </Col>
-          <Col md={3} className="mb-4 mb-md-0 how-we-work-item">
-            <div className="step-number">4</div>
-            <h5 className="text-white mb-3">You Launch & Grow</h5>
-            <p className="gray-2">
-              Launch day! We'll be there to help, and we'll stick around to make sure everything keeps running smoothly.
-            </p>
-          </Col>
-        </Row>
+        <div className="page-main px-3 px-md-4 px-lg-5">
+          {/* Packages showcase */}
+          <Row className="mb-2 section-fade-in">
+            <Col lg={12}>
+              <p className="page-section-kicker home-kicker mb-0">Packages</p>
+              <h2 className="page-section-heading text-start text-white mb-2">
+                Core website &amp; build packages
+              </h2>
+              <p className="page-section-lead page-section-lead--start gray-2 mb-4">
+                Open a live preview template, then jump into the catalog to configure add-ons and get started.
+              </p>
+            </Col>
+          </Row>
 
-        <div className="section-break section-break--flip" aria-hidden="true">
-          <span className="section-break__diamond" />
+          <Row className="g-3 g-md-4 mb-2">
+            {packages.slice(0, 3).map((item, index) => renderPackageCard(item, index + 1))}
+          </Row>
+          <Row className="g-3 g-md-4 mb-2 justify-content-lg-center">
+            {packages.slice(3).map((item, index) => renderPackageCard(item, index + 4))}
+          </Row>
+
+          <div className="section-break section-break--flip" aria-hidden="true">
+            <span className="section-break__diamond" />
+          </div>
+
+          {/* Entry offers + onsite */}
+          <Row className="mb-2 section-fade-in">
+            <Col lg={12}>
+              <p className="page-section-kicker home-kicker mb-0">Plans &amp; quick wins</p>
+              <h2 className="page-section-heading text-start text-white mb-2">
+                Start small, stay supported
+              </h2>
+              <p className="page-section-lead page-section-lead--start gray-2 mb-4">
+                Low-friction entry points when you need care, clarity, or someone on-site—without a full rebuild.
+              </p>
+            </Col>
+          </Row>
+
+          <Row className="g-3 g-md-4 mb-2">
+            {entryOffers.map(({ name, price, blurb, preview, Icon, highlight }, index) => (
+              <Col lg={4} md={6} sm={12} key={name} className={`card-stagger card-stagger--${index + 1}`}>
+                <article className={`home-offer home-offer--entry h-100 service-card${highlight ? ' home-offer--featured' : ''}`}>
+                  <div className="d-flex justify-content-between align-items-start gap-2 mb-2">
+                    <div className="home-offer__icon card-icon" aria-hidden="true">
+                      <Icon size={28} strokeWidth={1.5} />
+                    </div>
+                    <span className="home-offer__price">{price}</span>
+                  </div>
+                  <h3 className="home-offer__title text-white">{name}</h3>
+                  <p className="home-offer__blurb gray-2 mb-3">{blurb}</p>
+                  <div className="home-offer__actions mt-auto d-flex flex-column flex-sm-row gap-2">
+                    <Link to={preview} className="btn btn-outline-light btn-sm">
+                      Live preview
+                      <ExternalLink size={14} className="ms-1" aria-hidden="true" />
+                    </Link>
+                    <Link to="/services" className="btn btn-primary btn-sm">
+                      View plans
+                    </Link>
+                  </div>
+                </article>
+              </Col>
+            ))}
+          </Row>
+
+          <div className="section-break" aria-hidden="true">
+            <span className="section-break__diamond" />
+          </div>
+
+          {/* Why + path */}
+          <Row className="mb-4 section-fade-in align-items-start">
+            <Col lg={6} className="mb-4 mb-lg-0">
+              <p className="page-section-kicker home-kicker mb-0">Why Byteverse</p>
+              <h2 className="page-section-heading text-white mb-3">
+                Built for natural buy flow—not lead hunting
+              </h2>
+              <p className="page-section-lead page-section-lead--start gray-2 mb-3">
+                Land on a package, open the live preview, pick add-ons on Services, then contact us with your selection already in hand.
+              </p>
+              <ul className="why-byteverse-list mb-0">
+                <li>
+                  <Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" aria-hidden="true" />
+                  Transparent packages and monthly plans
+                </li>
+                <li>
+                  <Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" aria-hidden="true" />
+                  Interactive live previews for every core offer
+                </li>
+                <li>
+                  <Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" aria-hidden="true" />
+                  Care, audits, and on-site when you need a quick win
+                </li>
+                <li>
+                  <Check size={20} strokeWidth={2.5} className="why-byteverse-check me-2" aria-hidden="true" />
+                  South Florida team that speaks human, not robot
+                </li>
+              </ul>
+            </Col>
+            <Col lg={6}>
+              <div className="home-path">
+                <p className="page-section-kicker home-kicker mb-2">How it works</p>
+                <ol className="home-path__list mb-0">
+                  <li>
+                    <span className="home-path__step">1</span>
+                    <div>
+                      <h3 className="home-path__title text-white">Pick a package or plan</h3>
+                      <p className="gray-2 mb-0">Starter through Scale, Care from $150/mo, audits, or on-site.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="home-path__step">2</span>
+                    <div>
+                      <h3 className="home-path__title text-white">Open the live preview</h3>
+                      <p className="gray-2 mb-0">See a representative template before you commit.</p>
+                    </div>
+                  </li>
+                  <li>
+                    <span className="home-path__step">3</span>
+                    <div>
+                      <h3 className="home-path__title text-white">Configure on Services</h3>
+                      <p className="gray-2 mb-0">Add-ons, totals, and a straight path to contact.</p>
+                    </div>
+                  </li>
+                </ol>
+              </div>
+            </Col>
+          </Row>
+
+          <div className="section-break section-break--flip" aria-hidden="true">
+            <span className="section-break__diamond" />
+          </div>
+
+          {/* Final CTA */}
+          <Row className="mb-0 section-fade-in page-cta-row">
+            <Col lg={8} className="mx-auto text-center">
+              <h2 className="page-section-heading text-white">Ready to choose your package?</h2>
+              <p className="page-section-lead gray-2 mb-3">
+                Head to the catalog for pricing, add-ons, and every live preview—or start with Care if you need support now.
+              </p>
+              <div className="d-flex flex-column flex-md-row gap-3 justify-content-center">
+                <Link className="btn btn-primary btn-lg" to="/services">
+                  Browse Packages &amp; Plans
+                </Link>
+                <Link className="btn btn-outline-light btn-lg cta-btn-secondary" to="/contact">
+                  Talk to Byteverse
+                </Link>
+              </div>
+            </Col>
+          </Row>
         </div>
-
-        {/* Final CTA Section */}
-        <Row className="mb-0 section-fade-in page-cta-row">
-          <Col lg={8} className="mx-auto text-center">
-            <h2 className="page-section-heading text-white">Ready to Level Up Your Business?</h2>
-            <p className="page-section-lead gray-2 mb-3">
-              Let's chat about how we can help you crush your goals. No pressure, just a friendly conversation about your tech needs.
-            </p>
-            <div className="d-flex flex-column flex-md-row gap-3 justify-content-center">
-              <Link className="btn btn-primary btn-lg" to="/contact">
-                Get Started Today
-              </Link>
-              <Link className="btn btn-outline-light btn-lg cta-btn-secondary" to="/services">
-                See Our Services
-              </Link>
-            </div>
-          </Col>
-        </Row>
-      </div>
-    </Container>
+      </Container>
     </>
   )
 }
