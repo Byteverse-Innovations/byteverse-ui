@@ -69,6 +69,12 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ show, selection, onHide }
     if (!selection) return
 
     setTouched({ name: true, email: true })
+    const trimmedName = customerName.trim()
+    const trimmedEmail = customerEmail.trim()
+    if (!trimmedName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
+      return
+    }
+
     setSubmitting(true)
     setError(null)
     setUnavailable(false)
@@ -77,8 +83,8 @@ const CheckoutModal: React.FC<CheckoutModalProps> = ({ show, selection, onHide }
       const result = await createSquareCheckout({
         serviceId: selection.serviceId,
         addonIds: selection.addonIds,
-        customerName: customerName.trim(),
-        customerEmail: customerEmail.trim(),
+        customerName: trimmedName,
+        customerEmail: trimmedEmail,
         customerPhone: customerPhone.trim() || undefined,
         notes: notes.trim() || undefined,
         redirectUrl: `${window.location.origin}/services?checkout=success`,
