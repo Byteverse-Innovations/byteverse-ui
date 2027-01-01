@@ -903,3 +903,96 @@ export async function deleteAudit(id: string): Promise<boolean> {
   const data = await requestWithAuth<{ deleteAudit: boolean }>(DELETE_AUDIT, { id })
   return data.deleteAudit === true
 }
+
+// ---------------- Square Checkout config ----------------
+
+export type SquareEnvironment = 'SANDBOX' | 'PRODUCTION'
+
+export type SquareConfig = {
+  enabled: boolean
+  environment: SquareEnvironment
+  locationId?: string | null
+  applicationId?: string | null
+  hasAccessToken: boolean
+  accessTokenLast4?: string | null
+  updatedAt?: string | null
+}
+
+export type UpdateSquareConfigInput = {
+  enabled?: boolean
+  environment?: SquareEnvironment
+  locationId?: string | null
+  applicationId?: string | null
+  /** When provided, rotates the Secrets Manager access token. Never returned by queries. */
+  accessToken?: string
+}
+
+export type SquareLocation = {
+  id: string
+  name: string
+  status: string
+}
+
+export type TestSquareConnectionResult = {
+  ok: boolean
+  message: string
+  locations: SquareLocation[]
+}
+
+const SQUARE_CONFIG_SELECTION = `
+  enabled
+  environment
+  locationId
+  applicationId
+  hasAccessToken
+  accessTokenLast4
+  updatedAt
+`
+
+const GET_SQUARE_CONFIG = `
+  query getSquareConfig {
+    getSquareConfig {
+      ${SQUARE_CONFIG_SELECTION}
+    }
+  }
+`
+
+const UPDATE_SQUARE_CONFIG = `
+  mutation updateSquareConfig($input: UpdateSquareConfigInput!) {
+    updateSquareConfig(input: $input) {
+      ${SQUARE_CONFIG_SELECTION}
+    }
+  }
+`
+
+const TEST_SQUARE_CONNECTION = `
+  mutation testSquareConnection {
+    testSquareConnection {
+      ok
+      message
+      locations { id name status }
+    }
+  }
+`
+
+export async function getSquareConfig(): Promise<SquareConfig> {
+  const data = await requestWithAuth<{ getSquareConfig: SquareConfig }>(GET_SQUARE_CONFIG)
+  if (!data.getSquareConfig) throw new Error('Failed to load Square config')
+  return data.getSquareConfig
+}
+
+export async function updateSquareConfig(input: UpdateSquareConfigInput): Promise<SquareConfig> {
+  const data = await requestWithAuth<{ updateSquareConfig: SquareConfig }>(UPDATE_SQUARE_CONFIG, {
+    input,
+  })
+  if (!data.updateSquareConfig) throw new Error('Failed to update Square config')
+  return data.updateSquareConfig
+}
+
+export async function testSquareConnection(): Promise<TestSquareConnectionResult> {
+  const data = await requestWithAuth<{ testSquareConnection: TestSquareConnectionResult }>(
+    TEST_SQUARE_CONNECTION
+  )
+  if (!data.testSquareConnection) throw new Error('Failed to test Square connection')
+  return data.testSquareConnection
+}

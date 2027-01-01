@@ -1,13 +1,15 @@
 import React, { useEffect, useState } from 'react'
-import { Container, Row, Col, Card, Badge, Spinner, Alert, Button } from 'react-bootstrap'
-import { Link } from 'react-router-dom'
+import { Container, Row, Col, Card, Badge, Spinner, Alert } from 'react-bootstrap'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useListMainSiteServicesQuery } from '../../api/operations/ops'
-import { DollarSign, Clock, Package, Zap, Shield, Wrench, Plus } from 'lucide-react'
+import { DollarSign, Package, Zap, Shield, Wrench, Plus, CheckCircle2 } from 'lucide-react'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import AddonPicker from './AddonPicker'
 import PackageThumbnail, { slugFromPreviewUrl } from './previews/PackageThumbnail'
 import { PACKAGE_CATALOG } from './previews/packageCatalog'
+import CheckoutModal, { type CheckoutSelection } from './CheckoutModal'
+import { formatMoney } from '../utils/formatMoney'
 import './services.scss'
 
 type ServiceTier = {
@@ -50,21 +52,26 @@ const parseTiers = (tiersData: any): ServiceTier[] => {
 type ServiceCardProps = {
   service: Service
   graphqlClient: any
+  onBuyNow: (selection: CheckoutSelection) => void
 }
 
-const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => {
+const isBuyNowService = (service: Service) =>
+  service.purchaseMode === 'BUY_NOW' &&
+  service.rateType !== 'PERCENT' &&
+  service.rateType !== 'STARTING_AT'
+
+const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuyNow }) => {
   const [selectedAddons, setSelectedAddons] = useState<string[]>([])
   const [selectedAddonNames, setSelectedAddonNames] = useState<string[]>([])
-  const [addonTotal, setAddonTotal] = useState(0)
   const [displayTotal, setDisplayTotal] = useState('')
   
   const isPackageOrConsult = service.section === 'PACKAGES' || service.section === 'CONSULT_PACKAGES'
   const basePrice = service.chargeAmount || 0
+  const buyNow = isBuyNowService(service)
   
   const handleAddonChange = (addons: string[], addonNames: string[], total: number, display: string) => {
     setSelectedAddons(addons)
     setSelectedAddonNames(addonNames)
-    setAddonTotal(total)
     setDisplayTotal(display)
   }
   
@@ -77,6 +84,20 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
       params.set('total', displayTotal)
     }
     return `/contact?${params.toString()}`
+  }
+
+  const handleBuyNow = () => {
+    const fallbackTotal =
+      displayTotal ||
+      (typeof service.chargeAmount === 'number' ? formatMoney(service.chargeAmount) : '')
+    onBuyNow({
+      serviceId: service.id,
+      serviceName: service.name,
+      addonIds: selectedAddons,
+      addonNames: selectedAddonNames,
+      displayTotal: fallbackTotal,
+      chargeAmount: service.chargeAmount,
+    })
   }
   
   const tiers = parseTiers(service.tiers)
@@ -189,17 +210,22 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
               Live Visual Preview
             </Link>
           )}
-          <Link 
-            to={getActionLink()}
-            className="btn btn-primary w-100"
-          >
-            {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
-             service.purchaseMode === 'BUY_NOW' && service.rateType !== 'PERCENT' && service.rateType !== 'STARTING_AT' ? 'Buy Now' :
-             service.purchaseMode === 'CONSULT' ? 'Request Quote' :
-             service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' :
-             service.purchaseMode === 'PLAN' ? 'Get Started' :
-             'Request Quote'}
-          </Link>
+          {buyNow ? (
+            <button type="button" className="btn btn-primary w-100" onClick={handleBuyNow}>
+              Buy Now
+            </button>
+          ) : (
+            <Link 
+              to={getActionLink()}
+              className="btn btn-primary w-100"
+            >
+              {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
+               service.purchaseMode === 'CONSULT' ? 'Request Quote' :
+               service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' :
+               service.purchaseMode === 'PLAN' ? 'Get Started' :
+               'Request Quote'}
+            </Link>
+          )}
         </div>
       </Card.Body>
     </Card>
@@ -207,9 +233,21 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient }) => 
 }
 
 const ServicesNew: React.FC = () => {
+  const [searchParams, setSearchParams] = useSearchParams()
   const [graphqlClient, setGraphqlClient] = useState<any>(null)
   const [servicesBySection, setServicesBySection] = useState<{ [key: string]: Service[] }>({})
+  const [checkoutSelection, setCheckoutSelection] = useState<CheckoutSelection | null>(null)
+  const [showCheckoutSuccess, setShowCheckoutSuccess] = useState(false)
   const { data, isLoading, isError, error } = useListMainSiteServicesQuery(graphqlClient)
+
+  useEffect(() => {
+    if (searchParams.get('checkout') === 'success') {
+      setShowCheckoutSuccess(true)
+      const next = new URLSearchParams(searchParams)
+      next.delete('checkout')
+      setSearchParams(next, { replace: true })
+    }
+  }, [searchParams, setSearchParams])
 
   useEffect(() => {
     const fetchGraphqlClient = async () => {
@@ -350,6 +388,28 @@ const ServicesNew: React.FC = () => {
       </div>
 
       <div className="page-main px-3 px-md-4 px-lg-5">
+        {showCheckoutSuccess && (
+          <Row className="justify-content-center mb-4">
+            <Col md={10} lg={8}>
+              <Alert
+                variant="success"
+                className="services-checkout-success d-flex align-items-start gap-3"
+                dismissible
+                onClose={() => setShowCheckoutSuccess(false)}
+              >
+                <CheckCircle2 size={28} className="flex-shrink-0 mt-1" aria-hidden="true" />
+                <div>
+                  <Alert.Heading className="h5 mb-1">Thank you — payment received</Alert.Heading>
+                  <p className="mb-0">
+                    Dominique and the Byteverse team will follow up shortly to kick things off.
+                    A receipt from Square should arrive in your email.
+                  </p>
+                </div>
+              </Alert>
+            </Col>
+          </Row>
+        )}
+
         {isLoading && (
           <Row className="justify-content-center">
             <Col className="text-center">
@@ -398,7 +458,11 @@ const ServicesNew: React.FC = () => {
                   <Row className="g-4 mb-4">
                     {services.map(service => (
                       <Col lg={4} md={6} sm={12} key={service.id} className="d-flex">
-                        <ServiceCard service={service} graphqlClient={graphqlClient} />
+                        <ServiceCard
+                          service={service}
+                          graphqlClient={graphqlClient}
+                          onBuyNow={setCheckoutSelection}
+                        />
                       </Col>
                     ))}
                   </Row>
@@ -473,6 +537,12 @@ const ServicesNew: React.FC = () => {
           </div>
         )}
       </div>
+
+      <CheckoutModal
+        show={!!checkoutSelection}
+        selection={checkoutSelection}
+        onHide={() => setCheckoutSelection(null)}
+      />
     </Container>
     </>
   )

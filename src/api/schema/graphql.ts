@@ -242,6 +242,16 @@ export type CreateServiceInput = {
   tiers?: InputMaybe<Scalars['AWSJSON']['input']>;
 };
 
+export type CreateSquareCheckoutInput = {
+  addonIds?: InputMaybe<Array<Scalars['ID']['input']>>;
+  customerEmail: Scalars['String']['input'];
+  customerName: Scalars['String']['input'];
+  customerPhone?: InputMaybe<Scalars['String']['input']>;
+  notes?: InputMaybe<Scalars['String']['input']>;
+  redirectUrl?: InputMaybe<Scalars['String']['input']>;
+  serviceId: Scalars['ID']['input'];
+};
+
 export type Invoice = {
   __typename?: 'Invoice';
   clientEmail: Scalars['String']['output'];
@@ -298,6 +308,7 @@ export type Mutation = {
   createAuditTemplate: AuditTemplate;
   createQuote?: Maybe<Quote>;
   createService?: Maybe<Service>;
+  createSquareCheckout: SquareCheckoutResult;
   deleteAudit?: Maybe<Scalars['Boolean']['output']>;
   deleteAuditTemplate?: Maybe<Scalars['Boolean']['output']>;
   deleteQuote?: Maybe<Scalars['Boolean']['output']>;
@@ -313,11 +324,13 @@ export type Mutation = {
   seedDefaultAuditTemplates: Array<AuditTemplate>;
   setAuditStatus?: Maybe<Audit>;
   submitContactForm: ContactFormResponse;
+  testSquareConnection: TestSquareConnectionResult;
   updateAudit?: Maybe<Audit>;
   updateAuditItem?: Maybe<Audit>;
   updateAuditTemplate?: Maybe<AuditTemplate>;
   updateQuote?: Maybe<Quote>;
   updateService?: Maybe<Service>;
+  updateSquareConfig: SquareConfig;
 };
 
 
@@ -360,6 +373,11 @@ export type MutationCreateQuoteArgs = {
 
 export type MutationCreateServiceArgs = {
   input: CreateServiceInput;
+};
+
+
+export type MutationCreateSquareCheckoutArgs = {
+  input: CreateSquareCheckoutInput;
 };
 
 
@@ -450,6 +468,11 @@ export type MutationUpdateServiceArgs = {
   input: UpdateServiceInput;
 };
 
+
+export type MutationUpdateSquareConfigArgs = {
+  input: UpdateSquareConfigInput;
+};
+
 export type NotionIntegrationStatus = {
   __typename?: 'NotionIntegrationStatus';
   connected: Scalars['Boolean']['output'];
@@ -486,6 +509,7 @@ export type Query = {
   getQuote?: Maybe<Quote>;
   getQuoteByToken?: Maybe<Quote>;
   getQuoteClientPackageDownload: QuoteClientPackageDownload;
+  getSquareConfig: SquareConfig;
   listAllServices: Array<Service>;
   listAuditTemplates: Array<AuditTemplate>;
   listAudits: Array<Audit>;
@@ -619,6 +643,45 @@ export type ServiceTierInput = {
   price?: InputMaybe<Scalars['String']['input']>;
 };
 
+export type SquareCheckoutResult = {
+  __typename?: 'SquareCheckoutResult';
+  checkoutUrl: Scalars['String']['output'];
+  orderId: Scalars['ID']['output'];
+  paymentLinkId: Scalars['String']['output'];
+  /** Total in USD dollars (catalog chargeAmount sum). */
+  totalAmount: Scalars['Float']['output'];
+};
+
+export type SquareConfig = {
+  __typename?: 'SquareConfig';
+  accessTokenLast4?: Maybe<Scalars['String']['output']>;
+  applicationId?: Maybe<Scalars['String']['output']>;
+  enabled: Scalars['Boolean']['output'];
+  environment: SquareEnvironment;
+  hasAccessToken: Scalars['Boolean']['output'];
+  locationId?: Maybe<Scalars['String']['output']>;
+  updatedAt?: Maybe<Scalars['String']['output']>;
+};
+
+export enum SquareEnvironment {
+  Production = 'PRODUCTION',
+  Sandbox = 'SANDBOX'
+}
+
+export type SquareLocation = {
+  __typename?: 'SquareLocation';
+  id: Scalars['ID']['output'];
+  name: Scalars['String']['output'];
+  status: Scalars['String']['output'];
+};
+
+export type TestSquareConnectionResult = {
+  __typename?: 'TestSquareConnectionResult';
+  locations: Array<SquareLocation>;
+  message: Scalars['String']['output'];
+  ok: Scalars['Boolean']['output'];
+};
+
 export type TimelineEvent = {
   __typename?: 'TimelineEvent';
   chartLabel: Scalars['String']['output'];
@@ -708,6 +771,15 @@ export type UpdateServiceInput = {
   sortOrder?: InputMaybe<Scalars['Int']['input']>;
   targetClient?: InputMaybe<Array<Scalars['String']['input']>>;
   tiers?: InputMaybe<Scalars['AWSJSON']['input']>;
+};
+
+export type UpdateSquareConfigInput = {
+  /** When provided, rotates the Secrets Manager access token. Never returned by queries. */
+  accessToken?: InputMaybe<Scalars['String']['input']>;
+  applicationId?: InputMaybe<Scalars['String']['input']>;
+  enabled?: InputMaybe<Scalars['Boolean']['input']>;
+  environment?: InputMaybe<SquareEnvironment>;
+  locationId?: InputMaybe<Scalars['String']['input']>;
 };
 
 export type SubmitContactFormMutationVariables = Exact<{

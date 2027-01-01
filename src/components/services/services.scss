@@ -40,3 +40,63 @@
 .fade-in {
   animation: fadeIn var(--transition-duration-normal) var(--transition-timing-ease);
 }
+
+.services-checkout-success {
+  background: linear-gradient(135deg, rgba(9, 86, 190, 0.22), rgba(53, 149, 205, 0.12));
+  border: 1px solid rgba(53, 149, 205, 0.45);
+  color: #dcdee4;
+  backdrop-filter: blur(6px);
+
+  .alert-heading {
+    color: #fff;
+  }
+
+  .btn-close {
+    filter: invert(1) grayscale(100%) brightness(200%);
+  }
+}
+
+.checkout-modal {
+  .modal-content {
+    background: linear-gradient(160deg, #1a1c2e 0%, #12131f 100%);
+    border: 1px solid rgba(220, 222, 228, 0.12);
+    color: #dcdee4;
+  }
+
+  .modal-header {
+    border-bottom-color: rgba(220, 222, 228, 0.12);
+
+    .modal-title {
+      color: #fff;
+    }
+
+    .btn-close {
+      filter: invert(1) grayscale(100%) brightness(200%);
+    }
+  }
+
+  .modal-footer {
+    border-top-color: rgba(220, 222, 228, 0.12);
+  }
+
+  .form-label {
+    color: rgba(220, 222, 228, 0.85);
+  }
+
+  .form-control {
+    background: rgba(4, 5, 33, 0.55);
+    border-color: rgba(220, 222, 228, 0.18);
+    color: #fff;
+
+    &:focus {
+      background: rgba(4, 5, 33, 0.7);
+      border-color: #3595cd;
+      color: #fff;
+      box-shadow: 0 0 0 0.2rem rgba(53, 149, 205, 0.2);
+    }
+
+    &::placeholder {
+      color: rgba(220, 222, 228, 0.4);
+    }
+  }
+}

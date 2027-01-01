@@ -141,6 +141,8 @@ type Query {
   getAuditTemplate(id: ID!): AuditTemplate @aws_cognito_user_pools
   listAudits: [Audit!]! @aws_cognito_user_pools
   getAudit(id: ID!): Audit @aws_cognito_user_pools
+
+  getSquareConfig: SquareConfig! @aws_cognito_user_pools
 }
 
 input ContactFormInput {
@@ -449,6 +451,10 @@ type Mutation {
   updateAuditItem(auditId: ID!, sectionId: ID!, itemId: ID!, input: UpdateAuditRunItemInput!): Audit @aws_cognito_user_pools
   setAuditStatus(id: ID!, status: AuditStatus!): Audit @aws_cognito_user_pools
   deleteAudit(id: ID!): Boolean @aws_cognito_user_pools
+
+  updateSquareConfig(input: UpdateSquareConfigInput!): SquareConfig! @aws_cognito_user_pools
+  testSquareConnection: TestSquareConnectionResult! @aws_cognito_user_pools
+  createSquareCheckout(input: CreateSquareCheckoutInput!): SquareCheckoutResult! @aws_api_key
 }
 
 input ServiceTierInput {
@@ -505,6 +511,60 @@ input UpdateServiceInput {
 input CompleteNotionOAuthInput {
   code: String!
   state: String!
+}
+
+enum SquareEnvironment {
+  SANDBOX
+  PRODUCTION
+}
+
+type SquareConfig @aws_cognito_user_pools {
+  enabled: Boolean!
+  environment: SquareEnvironment!
+  locationId: String
+  applicationId: String
+  hasAccessToken: Boolean!
+  accessTokenLast4: String
+  updatedAt: String
+}
+
+input UpdateSquareConfigInput {
+  enabled: Boolean
+  environment: SquareEnvironment
+  locationId: String
+  applicationId: String
+  """When provided, rotates the Secrets Manager access token. Never returned by queries."""
+  accessToken: String
+}
+
+type SquareLocation @aws_cognito_user_pools {
+  id: ID!
+  name: String!
+  status: String!
+}
+
+type TestSquareConnectionResult @aws_cognito_user_pools {
+  ok: Boolean!
+  message: String!
+  locations: [SquareLocation!]!
+}
+
+input CreateSquareCheckoutInput {
+  serviceId: ID!
+  addonIds: [ID!]
+  customerName: String!
+  customerEmail: String!
+  customerPhone: String
+  notes: String
+  redirectUrl: String
+}
+
+type SquareCheckoutResult @aws_api_key @aws_cognito_user_pools {
+  checkoutUrl: String!
+  orderId: ID!
+  paymentLinkId: String!
+  """Total in USD dollars (catalog chargeAmount sum)."""
+  totalAmount: Float!
 }
 
 schema {
