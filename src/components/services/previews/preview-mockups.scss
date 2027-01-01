@@ -401,6 +401,13 @@
     margin: 0 0 0.55rem;
     font-size: 0.9rem;
   }
+
+  &--drawer {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    box-shadow: 0 8px 20px rgba(16, 24, 40, 0.08);
+  }
 }
 
 .preview-mock__topology {
@@ -469,6 +476,14 @@
 
 .preview-included {
   margin-top: 0.5rem;
+
+  ul {
+    color: rgba(220, 222, 228, 0.92) !important;
+  }
+
+  li span {
+    color: rgba(220, 222, 228, 0.92);
+  }
 }
 
 .preview-included__title {

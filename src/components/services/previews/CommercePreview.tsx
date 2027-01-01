@@ -69,6 +69,7 @@ const CommerceMockup: React.FC = () => {
           className="preview-mock__cta"
           onClick={() => setCartOpen((open) => !open)}
           style={{ padding: '0.4rem 0.7rem' }}
+          aria-expanded={cartOpen}
         >
           <ShoppingBag size={14} className="me-1" />
           Cart ({count})
@@ -77,38 +78,18 @@ const CommerceMockup: React.FC = () => {
 
       <div className="preview-mock__body">
         <div className="preview-mock__store">
-          <div>
-            <div className="preview-mock__pill-row">
-              {(['All', 'Apparel', 'Gear', 'Digital'] as const).map((item) => (
-                <button
-                  key={item}
-                  type="button"
-                  className={category === item ? 'is-active' : ''}
-                  onClick={() => setCategory(item)}
-                >
-                  {item}
-                </button>
-              ))}
-            </div>
-            <div className="preview-mock__products">
-              {products.map((product) => (
-                <div className="preview-mock__product" key={product.id}>
-                  <div className="preview-mock__product-swatch" />
-                  <div className="preview-mock__product-body">
-                    <h5>{product.name}</h5>
-                    <p>${product.price.toFixed(2)} · {product.category}</p>
-                    <button type="button" className="preview-mock__cta" onClick={() => addToCart(product.id)}>
-                      Add to Cart
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-
           {cartOpen && (
-            <div className="preview-mock__cart">
-              <h4>Mini cart</h4>
+            <div className="preview-mock__cart preview-mock__cart--drawer">
+              <div className="d-flex justify-content-between align-items-center mb-2">
+                <h4 className="mb-0">Mini cart</h4>
+                <button
+                  type="button"
+                  onClick={() => setCartOpen(false)}
+                  style={{ border: 0, background: 'transparent', color: 'var(--pm-muted)', fontWeight: 700 }}
+                >
+                  Close
+                </button>
+              </div>
               {lines.length === 0 ? (
                 <p className="mb-0" style={{ color: 'var(--pm-muted)', fontSize: '0.8rem' }}>
                   Your cart is empty. Add a product to see the live subtotal.
@@ -133,6 +114,33 @@ const CommerceMockup: React.FC = () => {
               )}
             </div>
           )}
+
+          <div className="preview-mock__pill-row">
+            {(['All', 'Apparel', 'Gear', 'Digital'] as const).map((item) => (
+              <button
+                key={item}
+                type="button"
+                className={category === item ? 'is-active' : ''}
+                onClick={() => setCategory(item)}
+              >
+                {item}
+              </button>
+            ))}
+          </div>
+          <div className="preview-mock__products">
+            {products.map((product) => (
+              <div className="preview-mock__product" key={product.id}>
+                <div className="preview-mock__product-swatch" />
+                <div className="preview-mock__product-body">
+                  <h5>{product.name}</h5>
+                  <p>${product.price.toFixed(2)} · {product.category}</p>
+                  <button type="button" className="preview-mock__cta" onClick={() => addToCart(product.id)}>
+                    Add to Cart
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     </div>

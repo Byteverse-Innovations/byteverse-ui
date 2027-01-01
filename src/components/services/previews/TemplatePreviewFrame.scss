@@ -144,13 +144,13 @@
   background: var(--preview-surface);
   color: var(--preview-text);
   min-height: 420px;
-  max-height: 640px;
+  max-height: 720px;
   overflow: auto;
   transition: min-height 0.3s ease;
 
   &.is-mobile {
     min-height: 560px;
-    max-height: 700px;
+    max-height: 760px;
   }
 }
 

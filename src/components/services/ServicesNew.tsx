@@ -7,6 +7,7 @@ import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema } from '../../lib/structuredData'
 import AddonPicker from './AddonPicker'
 import PackageThumbnail, { slugFromPreviewUrl } from './previews/PackageThumbnail'
+import { PACKAGE_CATALOG } from './previews/packageCatalog'
 import './services.scss'
 
 type ServiceTier = {
@@ -361,19 +362,22 @@ const ServicesNew: React.FC = () => {
         )}
 
         {!isLoading && isError && Object.keys(servicesBySection).length === 0 && (
-          <Row className="justify-content-center">
+          <Row className="justify-content-center mb-4">
             <Col md={8}>
-              <Alert variant="danger">
-                <Alert.Heading>Error Loading Services</Alert.Heading>
-                <p>{error instanceof Error ? error.message : 'Failed to load services. Please try again later.'}</p>
+              <Alert variant="warning">
+                <Alert.Heading>Live pricing temporarily unavailable</Alert.Heading>
+                <p className="mb-0">
+                  {error instanceof Error ? error.message : 'Failed to load services from the catalog.'}
+                  {' '}You can still explore interactive visual previews for every package below.
+                </p>
               </Alert>
             </Col>
           </Row>
         )}
 
-        {!isLoading && Object.keys(servicesBySection).length > 0 && (
+        {!isLoading && (Object.keys(servicesBySection).length > 0 || isError) && (
           <div className="fade-in">
-            {sectionOrder.map(sectionKey => {
+            {Object.keys(servicesBySection).length > 0 && sectionOrder.map(sectionKey => {
               const services = servicesBySection[sectionKey]
               if (!services || services.length === 0) return null
 
@@ -405,6 +409,50 @@ const ServicesNew: React.FC = () => {
                 </div>
               )
             })}
+
+            {isError && Object.keys(servicesBySection).length === 0 && (
+              <div className="mb-5">
+                <div className="page-section-intro text-center mx-auto mb-4">
+                  <div className="d-flex align-items-center justify-content-center mb-2">
+                    <span className="text-primary me-2"><Package size={24} /></span>
+                    <h2 className="page-section-heading text-white mb-0">
+                      Visual Package Previews
+                    </h2>
+                  </div>
+                  <p className="page-section-lead gray-2 mb-0">
+                    Browse interactive mockups for every Byteverse package while catalog pricing reconnects.
+                  </p>
+                </div>
+                <Row className="g-4 mb-4">
+                  {PACKAGE_CATALOG.map((pkg) => (
+                    <Col lg={4} md={6} sm={12} key={pkg.slug} className="d-flex">
+                      <Card className="h-100 w-100 service-card service-card--catalog text-white shadow-sm">
+                        <Card.Header>
+                          <Card.Title className="mb-0 text-white">{pkg.name}</Card.Title>
+                        </Card.Header>
+                        <Card.Body className="d-flex flex-column">
+                          <div className="mb-3">
+                            <PackageThumbnail slug={pkg.slug} />
+                          </div>
+                          <Card.Text className="mb-3 gray-2">{pkg.description}</Card.Text>
+                          <div className="mt-auto">
+                            <Link to={pkg.previewUrl} className="btn btn-outline-light w-100 mb-2">
+                              Live Visual Preview
+                            </Link>
+                            <Link
+                              to={`/contact?service=${encodeURIComponent(pkg.name)}`}
+                              className="btn btn-primary w-100"
+                            >
+                              Get Started
+                            </Link>
+                          </div>
+                        </Card.Body>
+                      </Card>
+                    </Col>
+                  ))}
+                </Row>
+              </div>
+            )}
 
             <Row className="mb-0 section-fade-in page-cta-row">
               <Col lg={8} className="mx-auto text-center">
