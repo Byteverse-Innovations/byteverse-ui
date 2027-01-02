@@ -153,6 +153,28 @@
     color: var(--services-ink, #1a2332) !important;
   }
 
+  .service-quote-meta {
+    padding: 0.85rem 1rem;
+    border-radius: 0.75rem;
+    background: #f5f8fc;
+    border: 1px solid rgba(26, 35, 50, 0.08);
+  }
+
+  .service-quote-sla {
+    color: var(--services-ink-muted, #4b5565) !important;
+    font-size: 0.875rem;
+    line-height: 1.45;
+
+    strong {
+      color: var(--services-accent, #0956be);
+      font-weight: 700;
+    }
+  }
+
+  &.service-card--quote .card-header {
+    background: linear-gradient(180deg, #f7fbff 0%, #eef5fc 100%) !important;
+  }
+
   .btn-outline-light {
     color: var(--services-accent, #0956be);
     border-color: rgba(9, 86, 190, 0.35);

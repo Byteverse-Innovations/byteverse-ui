@@ -13,6 +13,11 @@ import {
 } from './previews/packageCatalog'
 import CheckoutModal, { type CheckoutSelection } from './CheckoutModal'
 import { formatMoney } from '../utils/formatMoney'
+import {
+  isQuoteBasedService,
+  isWebsiteRepairServiceName,
+  websiteRepairContactPath,
+} from '../utils/websiteRepair'
 import './services.scss'
 
 type ServiceTier = {
@@ -31,6 +36,7 @@ type Service = {
   section?: string | null
   purchaseMode?: string | null
   rateType?: string | null
+  pricingModel?: string | null
   previewUrl?: string | null
   includes?: (string | null)[] | null
   isAddOn?: boolean | null
@@ -61,7 +67,8 @@ type ServiceCardProps = {
 const isBuyNowService = (service: Service) =>
   service.purchaseMode === 'BUY_NOW' &&
   service.rateType !== 'PERCENT' &&
-  service.rateType !== 'STARTING_AT'
+  service.rateType !== 'STARTING_AT' &&
+  !isQuoteBasedService(service)
 
 const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuyNow }) => {
   const [selectedAddons, setSelectedAddons] = useState<string[]>([])
@@ -70,7 +77,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   
   const isPackageOrConsult = service.section === 'PACKAGES' || service.section === 'CONSULT_PACKAGES'
   const basePrice = service.chargeAmount || 0
+  const quoteBased = isQuoteBasedService(service)
+  const isWebsiteRepair = isWebsiteRepairServiceName(service.name)
   const buyNow = isBuyNowService(service)
+  // Add-ons need a numeric base price to compute totals; omit for quote-based offers.
+  const showAddonPicker = isPackageOrConsult && !!graphqlClient && buyNow && basePrice > 0
   
   const handleAddonChange = (addons: string[], addonNames: string[], total: number, display: string) => {
     setSelectedAddons(addons)
@@ -79,6 +90,17 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   }
   
   const getActionLink = () => {
+    if (isWebsiteRepair) {
+      return websiteRepairContactPath(
+        selectedAddons.length > 0
+          ? {
+              addons: selectedAddons.join(','),
+              addonNames: selectedAddonNames.join(','),
+              total: displayTotal,
+            }
+          : undefined
+      )
+    }
     const params = new URLSearchParams()
     params.set('service', service.name)
     if (selectedAddons.length > 0) {
@@ -87,6 +109,17 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
       params.set('total', displayTotal)
     }
     return `/contact?${params.toString()}`
+  }
+
+  const getCtaLabel = () => {
+    if (isWebsiteRepair) return 'Request 48-Hour Quote'
+    if (service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT')) {
+      return 'Add to Package'
+    }
+    if (service.purchaseMode === 'CONSULT' || quoteBased) return 'Request Quote'
+    if (service.purchaseMode === 'ONSITE_BOOK') return 'Book Service'
+    if (service.purchaseMode === 'PLAN') return 'Get Started'
+    return 'Request Quote'
   }
 
   const handleBuyNow = () => {
@@ -105,7 +138,8 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   
   const tiers = parseTiers(service.tiers)
   const previewSlug = slugFromPreviewUrl(service.previewUrl)
-  const showVisualPreview = isVisualBuildPreviewSlug(previewSlug)
+  // Visual build previews stay limited to starter/launch/growth/scale/commerce only.
+  const showVisualPreview = !quoteBased && isVisualBuildPreviewSlug(previewSlug)
 
   if (tiers.length > 0) {
     return (
@@ -113,6 +147,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
         <Card.Header>
           <div className="d-flex justify-content-between align-items-start">
             <Card.Title className="mb-0">{service.name}</Card.Title>
+            {quoteBased && (
+              <Badge bg="primary" className="ms-2">
+                Quote-based
+              </Badge>
+            )}
           </div>
         </Card.Header>
         <Card.Body className="d-flex flex-column">
@@ -144,10 +183,10 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
               </Link>
             )}
             <Link 
-              to={`/contact?service=${encodeURIComponent(service.name)}`}
+              to={isWebsiteRepair ? websiteRepairContactPath() : `/contact?service=${encodeURIComponent(service.name)}`}
               className="btn btn-primary w-100"
             >
-              {service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' : 'Get Started'}
+              {service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' : getCtaLabel()}
             </Link>
           </div>
         </Card.Body>
@@ -156,17 +195,23 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   }
 
   return (
-    <Card className="h-100 w-100 service-card service-card--catalog shadow-sm">
+    <Card className={`h-100 w-100 service-card service-card--catalog shadow-sm${quoteBased ? ' service-card--quote' : ''}`}>
       <Card.Header>
-        <div className="d-flex justify-content-between align-items-start">
+        <div className="d-flex justify-content-between align-items-start gap-2">
           <Card.Title className="mb-0">{service.name}</Card.Title>
-          {service.rateType && service.rateType !== 'FLAT' && service.rateType !== 'STARTING_AT' && (
-            <Badge bg="primary" className="ms-2">
-              {service.rateType === 'HOURLY' && 'Hourly'}
-              {service.rateType === 'MONTHLY' && 'Monthly'}
-              {service.rateType === 'PERCENT' && (service.price || '+%')}
-              {service.rateType === 'PER_UNIT' && (service.price || 'per unit')}
+          {quoteBased ? (
+            <Badge bg="primary" className="ms-2 flex-shrink-0">
+              Quote-based
             </Badge>
+          ) : (
+            service.rateType && service.rateType !== 'FLAT' && service.rateType !== 'STARTING_AT' && (
+              <Badge bg="primary" className="ms-2">
+                {service.rateType === 'HOURLY' && 'Hourly'}
+                {service.rateType === 'MONTHLY' && 'Monthly'}
+                {service.rateType === 'PERCENT' && (service.price || '+%')}
+                {service.rateType === 'PER_UNIT' && (service.price || 'per unit')}
+              </Badge>
+            )
           )}
         </div>
       </Card.Header>
@@ -187,7 +232,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
           </div>
         )}
         
-        {isPackageOrConsult && graphqlClient && (
+        {showAddonPicker && (
           <AddonPicker
             serviceId={service.id}
             packagePrice={basePrice}
@@ -203,11 +248,26 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
               <strong className="text-primary">Total: {displayTotal}</strong>
             </div>
           )}
-          {service.price && !displayTotal && (
-            <div className="d-flex align-items-center mb-3">
-              <DollarSign size={20} className="text-primary me-2" />
-              <h5 className="service-price mb-0">{service.price}</h5>
+          {quoteBased ? (
+            <div className="service-quote-meta mb-3">
+              <div className="d-flex align-items-center mb-2">
+                <DollarSign size={20} className="text-primary me-2" />
+                <h5 className="service-price mb-0">{service.price || 'Quote-based'}</h5>
+              </div>
+              {isWebsiteRepair && (
+                <p className="service-quote-sla mb-0">
+                  <strong>48-Hour Quote Turnaround</strong>
+                  {' '}once access and permissions to the website&apos;s internal services/functions are arranged.
+                </p>
+              )}
             </div>
+          ) : (
+            service.price && !displayTotal && (
+              <div className="d-flex align-items-center mb-3">
+                <DollarSign size={20} className="text-primary me-2" />
+                <h5 className="service-price mb-0">{service.price}</h5>
+              </div>
+            )
           )}
           {showVisualPreview && service.previewUrl && (
             <Link to={service.previewUrl} className="btn btn-outline-light w-100 mb-2">
@@ -223,11 +283,7 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
               to={getActionLink()}
               className="btn btn-primary w-100"
             >
-              {service.isAddOn && (service.rateType === 'PERCENT' || !service.purchaseMode || service.purchaseMode === 'CONSULT') ? 'Add to Package' : 
-               service.purchaseMode === 'CONSULT' ? 'Request Quote' :
-               service.purchaseMode === 'ONSITE_BOOK' ? 'Book Service' :
-               service.purchaseMode === 'PLAN' ? 'Get Started' :
-               'Request Quote'}
+              {getCtaLabel()}
             </Link>
           )}
         </div>
