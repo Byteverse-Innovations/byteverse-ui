@@ -80,8 +80,8 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
   const quoteBased = isQuoteBasedService(service)
   const isWebsiteRepair = isWebsiteRepairServiceName(service.name)
   const buyNow = isBuyNowService(service)
-  // Add-ons need a numeric base price to compute totals; omit for quote-based offers.
-  const showAddonPicker = isPackageOrConsult && !!graphqlClient && buyNow && basePrice > 0
+  // Match main: show add-ons for packages/consult, but omit for true quote-based offers.
+  const showAddonPicker = isPackageOrConsult && !!graphqlClient && !quoteBased
   
   const handleAddonChange = (addons: string[], addonNames: string[], total: number, display: string) => {
     setSelectedAddons(addons)
@@ -147,11 +147,6 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
         <Card.Header>
           <div className="d-flex justify-content-between align-items-start">
             <Card.Title className="mb-0">{service.name}</Card.Title>
-            {quoteBased && (
-              <Badge bg="primary" className="ms-2">
-                Quote-based
-              </Badge>
-            )}
           </div>
         </Card.Header>
         <Card.Body className="d-flex flex-column">
@@ -199,20 +194,17 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
       <Card.Header>
         <div className="d-flex justify-content-between align-items-start gap-2">
           <Card.Title className="mb-0">{service.name}</Card.Title>
-          {quoteBased ? (
-            <Badge bg="primary" className="ms-2 flex-shrink-0">
-              Quote-based
-            </Badge>
-          ) : (
-            service.rateType && service.rateType !== 'FLAT' && service.rateType !== 'STARTING_AT' && (
+          {!quoteBased &&
+            service.rateType &&
+            service.rateType !== 'FLAT' &&
+            service.rateType !== 'STARTING_AT' && (
               <Badge bg="primary" className="ms-2">
                 {service.rateType === 'HOURLY' && 'Hourly'}
                 {service.rateType === 'MONTHLY' && 'Monthly'}
                 {service.rateType === 'PERCENT' && (service.price || '+%')}
                 {service.rateType === 'PER_UNIT' && (service.price || 'per unit')}
               </Badge>
-            )
-          )}
+            )}
         </div>
       </Card.Header>
       <Card.Body className="d-flex flex-column">
@@ -250,10 +242,11 @@ const ServiceCard: React.FC<ServiceCardProps> = ({ service, graphqlClient, onBuy
           )}
           {quoteBased ? (
             <div className="service-quote-meta mb-3">
-              <div className="d-flex align-items-center mb-2">
-                <DollarSign size={20} className="text-primary me-2" />
-                <h5 className="service-price mb-0">{service.price || 'Quote-based'}</h5>
-              </div>
+              <h5 className="service-price mb-2">
+                {service.price && service.price.trim().toLowerCase() !== 'quote-based'
+                  ? service.price
+                  : 'Quote-based'}
+              </h5>
               {isWebsiteRepair && (
                 <p className="service-quote-sla mb-0">
                   <strong>48-Hour Quote Turnaround</strong>

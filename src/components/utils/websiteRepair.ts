@@ -41,7 +41,12 @@ export const isWebsiteRepairServiceName = (name?: string | null): boolean => {
 export const isWebsiteRepairTypeSlug = (type?: string | null): boolean =>
   (type || '').trim().toLowerCase() === WEBSITE_REPAIR_TYPE_SLUG
 
-/** Quote-based catalog items: CONSULT without a fixed charge, or explicit QUOTE markers. */
+/** True only for Website Repair or an explicit QUOTE pricingModel — never generic CONSULT packages. */
+export const isWebsiteRepairService = (service: {
+  name?: string | null
+}): boolean => isWebsiteRepairServiceName(service.name)
+
+/** Quote-based catalog items: Website Repair, or pricingModel === 'QUOTE' only. */
 export const isQuoteBasedService = (service: {
   purchaseMode?: string | null
   rateType?: string | null
@@ -50,13 +55,8 @@ export const isQuoteBasedService = (service: {
   price?: string | null
   name?: string | null
 }): boolean => {
-  if (isWebsiteRepairServiceName(service.name)) return true
-  const purchaseMode = (service.purchaseMode || '').toUpperCase()
-  const rateType = (service.rateType || '').toUpperCase()
-  const pricingModel = (service.pricingModel || '').toUpperCase()
-  if (rateType === 'QUOTE' || pricingModel === 'QUOTE') return true
-  if (purchaseMode === 'CONSULT' && !service.chargeAmount) return true
-  return false
+  if (isWebsiteRepairService(service)) return true
+  return (service.pricingModel || '').toUpperCase() === 'QUOTE'
 }
 
 export const websiteRepairContactPath = (opts?: { addons?: string; addonNames?: string; total?: string }) => {
@@ -86,7 +86,7 @@ export const formatWebsiteRepairIntakeMessage = (
       intake.attentionAreas.length > 0 ? intake.attentionAreas.join(', ') : '(not provided)'
     }`,
     `Platform / Host: ${intake.platform.trim() || '(not provided)'}`,
-    '48-Hour Quote SLA: Quote delivered within 48 hours once access/permissions to the website\'s internal services/functions are arranged. Do not collect passwords via this form.',
+    '48-Hour Quote SLA: Quote delivered within 48 hours once access/permissions to the website\'s internal services/functions are arranged.',
     '------------------------------------',
     '',
     userMessage.trim(),
