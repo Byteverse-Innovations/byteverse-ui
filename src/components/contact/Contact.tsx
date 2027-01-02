@@ -1,10 +1,18 @@
 import React, { useState, useEffect } from 'react'
 import { Container, Row, Col, Form, Card, Alert, Accordion } from 'react-bootstrap'
-import { MapPin, Mail, Phone, Clock, MessageCircle, Calendar, FileText, CheckCircle } from 'lucide-react'
+import { MapPin, Mail, Phone, Clock, MessageCircle, Calendar, FileText, CheckCircle, ShieldAlert } from 'lucide-react'
 import { useSubmitContactFormMutation } from '../../api/operations/ops'
 import { useSearchParams } from 'react-router-dom'
 import SEO from '../common/SEO'
 import { getOrganizationSchema, getBreadcrumbSchema, getFAQSchema } from '../../lib/structuredData'
+import {
+  WEBSITE_REPAIR_SERVICE_NAME,
+  WEBSITE_REPAIR_ATTENTION_OPTIONS,
+  WEBSITE_REPAIR_PLATFORM_OPTIONS,
+  isWebsiteRepairServiceName,
+  isWebsiteRepairTypeSlug,
+  formatWebsiteRepairIntakeMessage,
+} from '../utils/websiteRepair'
 import './contact.scss'
 
 const SUBJECT_OPTIONS = [
@@ -14,23 +22,25 @@ const SUBJECT_OPTIONS = [
   'UI/UX Design',
   'Consulting',
   'Maintenance & Support',
+  WEBSITE_REPAIR_SERVICE_NAME,
   'General Inquiry'
 ] as const
 
 const Contact: React.FC = () => {
   const [searchParams] = useSearchParams()
   const serviceFromQuery = searchParams.get('service')
+  const typeFromQuery = searchParams.get('type')
   const addonNamesFromQuery = searchParams.get('addonNames')
   const totalFromQuery = searchParams.get('total')
-  
-  const findMatchingSubject = (serviceName: string | null): string => {
-    if (!serviceName) return ''
-    
-    // Exact match only (case-insensitive)
+
+  const resolveInitialSubject = (): string => {
+    if (isWebsiteRepairTypeSlug(typeFromQuery) || isWebsiteRepairServiceName(serviceFromQuery)) {
+      return WEBSITE_REPAIR_SERVICE_NAME
+    }
+    if (!serviceFromQuery) return ''
     const exactMatch = SUBJECT_OPTIONS.find(
-      option => option.toLowerCase() === serviceName.toLowerCase()
+      option => option.toLowerCase() === serviceFromQuery.toLowerCase()
     )
-    
     return exactMatch || ''
   }
   
@@ -46,6 +56,8 @@ const Contact: React.FC = () => {
         message += ` Total: ${totalFromQuery}.`
       }
       message += ' '
+    } else if (isWebsiteRepairTypeSlug(typeFromQuery)) {
+      message = `I'm interested in ${WEBSITE_REPAIR_SERVICE_NAME}. `
     }
     return message
   }
@@ -55,14 +67,21 @@ const Contact: React.FC = () => {
     email: '',
     phone: '',
     company: '',
-    subject: findMatchingSubject(serviceFromQuery),
+    subject: resolveInitialSubject(),
     message: buildInitialMessage()
+  })
+  const [repairIntake, setRepairIntake] = useState({
+    websiteUrl: '',
+    attentionAreas: [] as string[],
+    platform: 'Not sure',
   })
   const [submitted, setSubmitted] = useState(false)
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [graphqlClient, setGraphqlClient] = useState<any>(null)
   const [clientReady, setClientReady] = useState(false)
+
+  const isWebsiteRepairSelected = isWebsiteRepairServiceName(formData.subject)
 
   useEffect(() => {
     const fetchGraphqlClient = async () => {
@@ -87,6 +106,27 @@ const Contact: React.FC = () => {
     if (error) setError(null)
   }
 
+  const handleRepairFieldChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
+  ) => {
+    const { name, value } = e.target
+    setRepairIntake(prev => ({ ...prev, [name]: value }))
+    if (error) setError(null)
+  }
+
+  const toggleAttentionArea = (area: string) => {
+    setRepairIntake(prev => {
+      const exists = prev.attentionAreas.includes(area)
+      return {
+        ...prev,
+        attentionAreas: exists
+          ? prev.attentionAreas.filter(item => item !== area)
+          : [...prev.attentionAreas, area],
+      }
+    })
+    if (error) setError(null)
+  }
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
 
@@ -100,13 +140,22 @@ const Contact: React.FC = () => {
     setSubmitted(false)
 
     try {
+      const message = isWebsiteRepairSelected
+        ? formatWebsiteRepairIntakeMessage(repairIntake, formData.message)
+        : formData.message
+
+      const payload = {
+        ...formData,
+        message,
+      }
+
       const result = await mutateAsync({
-        input: formData
+        input: payload
       })
 
       if (result.submitContactForm?.success) {
         setSubmitted(true)
-        const submittedData = { ...formData }
+        const submittedData = { ...payload }
         setFormData({
           name: '',
           email: '',
@@ -114,6 +163,11 @@ const Contact: React.FC = () => {
           company: '',
           subject: '',
           message: ''
+        })
+        setRepairIntake({
+          websiteUrl: '',
+          attentionAreas: [],
+          platform: 'Not sure',
         })
         // Persist to admin list (fire-and-forget)
         try {
@@ -150,7 +204,8 @@ const Contact: React.FC = () => {
     'Cloud Solutions',
     'UI/UX Design',
     'Consulting',
-    'Maintenance & Support'
+    'Maintenance & Support',
+    WEBSITE_REPAIR_SERVICE_NAME,
   ]
 
   const faqs = [
@@ -301,6 +356,85 @@ const Contact: React.FC = () => {
                     </Col>
                   </Row>
 
+                  {isWebsiteRepairSelected && (
+                    <div className="website-repair-intake mb-4" aria-label="Website repair quote intake">
+                      <div className="website-repair-intake__header mb-3">
+                        <h4 className="website-repair-intake__title mb-1">48-Hour Quote Intake</h4>
+                        <p className="website-repair-intake__lead mb-0">
+                          Optional details help us scope your repair, update, or refresh accurately.
+                        </p>
+                      </div>
+
+                      <Alert className="website-repair-intake__callout mb-3">
+                        <div className="d-flex align-items-start gap-2">
+                          <ShieldAlert size={20} className="flex-shrink-0 mt-1" aria-hidden="true" />
+                          <div>
+                            <strong>48-Hour Quote SLA &amp; Security</strong>
+                            <p className="mb-0 mt-1">
+                              Quotes are delivered within <strong>48 hours</strong> once access and permissions
+                              to the website&apos;s internal services/functions are arranged. Please{' '}
+                              <strong>do not paste passwords or credentials</strong> into this form —
+                              we&apos;ll coordinate secure access after intake.
+                            </p>
+                          </div>
+                        </div>
+                      </Alert>
+
+                      <Row>
+                        <Col md={12} className="mb-3 gray-2">
+                          <Form.Group>
+                            <Form.Label>Current Website URL</Form.Label>
+                            <Form.Control
+                              type="url"
+                              name="websiteUrl"
+                              value={repairIntake.websiteUrl}
+                              onChange={handleRepairFieldChange}
+                              placeholder="https://yourbusiness.com"
+                              inputMode="url"
+                            />
+                          </Form.Group>
+                        </Col>
+                      </Row>
+
+                      <div className="mb-3 gray-2">
+                        <Form.Label className="d-block mb-2">What needs attention?</Form.Label>
+                        <div className="website-repair-intake__chips" role="group" aria-label="Areas needing attention">
+                          {WEBSITE_REPAIR_ATTENTION_OPTIONS.map(option => {
+                            const selected = repairIntake.attentionAreas.includes(option)
+                            return (
+                              <button
+                                key={option}
+                                type="button"
+                                className={`website-repair-intake__chip${selected ? ' is-selected' : ''}`}
+                                aria-pressed={selected}
+                                onClick={() => toggleAttentionArea(option)}
+                              >
+                                {option}
+                              </button>
+                            )
+                          })}
+                        </div>
+                      </div>
+
+                      <Row>
+                        <Col md={12} className="mb-0 gray-2">
+                          <Form.Group>
+                            <Form.Label>Platform / Host (if known)</Form.Label>
+                            <Form.Select
+                              name="platform"
+                              value={repairIntake.platform}
+                              onChange={handleRepairFieldChange}
+                            >
+                              {WEBSITE_REPAIR_PLATFORM_OPTIONS.map(option => (
+                                <option key={option} value={option}>{option}</option>
+                              ))}
+                            </Form.Select>
+                          </Form.Group>
+                        </Col>
+                      </Row>
+                    </div>
+                  )}
+
                   <Row>
                     <Col md={12} className="mb-3 gray-2">
                       <Form.Group>
@@ -319,7 +453,11 @@ const Contact: React.FC = () => {
                   </Row>
 
                   <button type="submit" className="btn btn-primary btn-lg w-100" disabled={isSubmitting || !clientReady}>
-                    {isSubmitting ? 'Sending...' : 'Send Message'}
+                    {isSubmitting
+                      ? 'Sending...'
+                      : isWebsiteRepairSelected
+                        ? 'Request 48-Hour Quote'
+                        : 'Send Message'}
                   </button>
                 </Form>
               </Card.Body>
